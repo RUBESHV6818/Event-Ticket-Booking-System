@@ -130,6 +130,20 @@ describeWithTestDatabase("event management API", () => {
     expect(userDelete.status).toBe(403);
   });
 
+  it("updates permitted event details and rejects duplicate codes", async () => {
+    const first = await Event.create(eventRecord({ eventCode: "EVT-510" }));
+    const second = await Event.create(eventRecord({ eventCode: "EVT-511" }));
+
+    const updated = await request(app).put(`/api/events/${first.id}`).set("Authorization", `Bearer ${adminToken}`)
+      .send({ name: "New Show Name", ticketPrice: 30 });
+    const duplicateCode = await request(app).put(`/api/events/${second.id}`).set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventCode: "EVT-510" });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.event).toMatchObject({ name: "New Show Name", ticketPrice: 30 });
+    expect(duplicateCode.status).toBe(409);
+  });
+
   it("updates events and rejects malformed ids or invalid seat reductions", async () => {
     const event = await Event.create(eventRecord({ totalSeats: 5, availableSeats: 5 }));
     const invalidId = await request(app).put("/api/events/not-an-id").set("Authorization", `Bearer ${adminToken}`).send({ name: "Changed" });
