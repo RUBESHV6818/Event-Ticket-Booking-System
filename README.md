@@ -4,13 +4,13 @@ Incubyte Software Craftsperson Apprenticeship assessment project.
 
 ## Project status
 
-Phase 1 is in progress. This phase establishes the frontend and backend foundations only; authentication, event management, and bookings have not been implemented.
+Phases 1 through 3 are complete in the current working tree: project setup, MongoDB models, registration/login, JWT authentication, role checks, and protected admin provisioning. Event and booking APIs and the complete frontend workflows are still in progress.
 
 ## Technology
 
 - Frontend: React, Vite, JavaScript, Tailwind CSS, React Router, Axios
 - Backend: Node.js, Express, MongoDB, Mongoose
-- Quality: ESLint and Node's built-in test runner
+- Quality: ESLint, Jest, and Supertest
 
 ## Requirements and decisions
 
@@ -49,6 +49,16 @@ npm --prefix frontend run dev
 
 The backend health endpoint is `GET http://localhost:5000/api/health`. The Vite development server is available at `http://localhost:5173`.
 
+## Provision an administrator
+
+Public registration always creates a regular user. To create or promote an administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the current shell, then run:
+
+```powershell
+npm --prefix backend run admin:seed
+```
+
+The script validates the supplied account details and stores the password as a bcrypt hash. It does not expose an administrator registration endpoint.
+
 ## Quality commands
 
 ```powershell
@@ -60,7 +70,13 @@ npm --prefix frontend run build
 
 Test and build results will be recorded after the corresponding implementation phases.
 
-## AI usage
+Latest verification: 27 backend tests passed against the isolated MongoDB test database. This includes model constraints and persistence, registration/login, JWT expiry, authentication middleware, and role authorization. Frontend lint and production build also pass; later phases will extend coverage.
 
-AI assistance is being used to analyze the assessment and scaffold project setup. The developer should review and understand all generated changes. Complete, unedited conversation exports for every AI session used on the assessment must be preserved in `prompts/` as required by the assessment. This section will be updated with the actual tools and workflow before submission.
+## My AI Usage
+
+I used OpenAI Codex to analyze the assessment PDF and prompt pack, scaffold the React and Express project, draft the Mongoose models, and write test-first model and authentication coverage. Codex also helped identify the assessment's commit-date and AI-attribution requirements.
+
+I reviewed the requirements against the PDF, inspected the generated code and test output, and adjusted the implementation where verification exposed issues. I chose Node.js, Express, MongoDB, and React from the assessment's allowed options and supplied the local MongoDB configuration. AI assistance sped up the initial setup and test drafting; I remain responsible for understanding, reviewing, and explaining the implementation.
+
+Every AI-assisted commit uses the Codex co-author trailer required by the assessment. Preserve the complete, unedited export of every Codex conversation used for this assessment in `prompts/`; do not replace it with this disclosure or a summary.
 

@@ -1,0 +1,18 @@
+import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
+
+function getSecret() {
+  if (!env.jwtSecret) {
+    throw new Error("JWT_SECRET is required for authentication.");
+  }
+  return env.jwtSecret;
+}
+
+export function createAuthToken(subject, expiresIn = env.jwtExpiresIn) {
+  return jwt.sign({}, getSecret(), { subject: String(subject), expiresIn });
+}
+
+export function verifyAuthToken(token) {
+  return jwt.verify(token, getSecret());
+}
+
