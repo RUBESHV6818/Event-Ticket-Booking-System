@@ -82,8 +82,11 @@ describeWithTestDatabase("event management API", () => {
       .send(eventPayload({ date: "not-a-date", ticketPrice: -4 }));
     const massAssigned = await request(app).post("/api/events").set("Authorization", `Bearer ${adminToken}`)
       .send(eventPayload({ availableSeats: 999 }));
+    const nullPrice = await request(app).post("/api/events").set("Authorization", `Bearer ${adminToken}`)
+      .send(eventPayload({ ticketPrice: null }));
     expect(invalid.status).toBe(400);
     expect(massAssigned.status).toBe(400);
+    expect(nullPrice.status).toBe(400);
   });
 
   it("lists only upcoming events in start-time order with pagination metadata", async () => {
@@ -107,6 +110,13 @@ describeWithTestDatabase("event management API", () => {
     const response = await request(app).get(`/api/events/search?${query}`);
     expect(response.status).toBe(200);
     expect(response.body.events.map((event) => event.eventCode)).toEqual([expectedCode]);
+  });
+
+  it("includes events throughout the inclusive dateTo day", async () => {
+    await Event.create(eventRecord({ eventCode: "EVT-ENDDAY", date: "2030-07-31T18:00:00.000Z" }));
+    const response = await request(app).get("/api/events/search?dateFrom=2030-07-31&dateTo=2030-07-31");
+    expect(response.status).toBe(200);
+    expect(response.body.events.map((event) => event.eventCode)).toEqual(["EVT-ENDDAY"]);
   });
 
   it("rejects invalid search ranges and invalid pagination", async () => {
