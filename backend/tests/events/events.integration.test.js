@@ -147,7 +147,9 @@ describeWithTestDatabase("event management API", () => {
   it("updates events and rejects malformed ids or invalid seat reductions", async () => {
     const event = await Event.create(eventRecord({ totalSeats: 5, availableSeats: 5 }));
     const invalidId = await request(app).put("/api/events/not-an-id").set("Authorization", `Bearer ${adminToken}`).send({ name: "Changed" });
+    const clientAvailability = await request(app).put(`/api/events/${event.id}`).set("Authorization", `Bearer ${adminToken}`).send({ availableSeats: 999 });
     expect(invalidId.status).toBe(400);
+    expect(clientAvailability.status).toBe(400);
 
     await Booking.create({ user: (await User.findOne({ email: "regular@example.com" })).id, event: event.id, tickets: 3, ticketPriceAtBooking: 24.5, totalPrice: 73.5 });
     event.availableSeats = 2;
