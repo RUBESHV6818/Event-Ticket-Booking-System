@@ -2,7 +2,7 @@
 
 ## Source and scope
 
-This document is based on the four-page official file **Event Ticket Booking System Incubyte Assessment.pdf**. The assessment PDF is the source of truth. The attached prompt pack is a user-provided development plan; its suggested stack details and expanded workflows are not assessment requirements unless they match the PDF. It began as the Prompt 0 analysis baseline; status entries record progress in the project snapshot where this version is used.
+This document is based on the four-page official file **Event Ticket Booking System Incubyte Assessment.pdf**. The assessment PDF is the source of truth. The attached prompt pack is a user-provided development plan; its suggested stack details and expanded workflows are not assessment requirements unless they match the PDF. This is Prompt 0 analysis only: no application code has been implemented.
 
 ## Requirements matrix
 
