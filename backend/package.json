@@ -12,6 +12,7 @@
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
     "admin:seed": "node src/scripts/seed-admin.js",
+    "seed:demo": "node src/scripts/seed-demo-events.js",
     "lint": "eslint ."
   },
   "dependencies": {

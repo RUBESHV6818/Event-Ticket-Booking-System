@@ -4,7 +4,7 @@ Incubyte Software Craftsperson Apprenticeship assessment project.
 
 ## Project status
 
-Backend phases 1 through 6 are complete: project setup, MongoDB models, authentication and roles, event management/search, booking and cancellation, and administrator seat additions. The React app now implements discovery/search, account forms, booking history, cancellation, and admin event/seat management; browser review and assessment evidence remain.
+Backend phases 1 through 6 are complete: project setup, MongoDB models, authentication and roles, event management/search, booking and cancellation, and administrator seat additions. The React app implements discovery/search, account forms, booking history, cancellation, and admin event/seat management. Three clearly labeled demo events are seeded locally; the filter combination shown in the screenshot now returns a sample listing. Final browser review and assessment evidence remain.
 
 ## Technology
 
@@ -59,6 +59,16 @@ npm --prefix backend run admin:seed
 
 The script validates the supplied account details and stores the password as a bcrypt hash. It does not expose an administrator registration endpoint.
 
+## Add sample events for a local demo
+
+To populate an empty local database with three clearly marked sample listings, run:
+
+```powershell
+npm --prefix backend run seed:demo
+```
+
+The seeder is safe to run more than once; existing sample event codes are left unchanged. These listings are examples for local demos, not real event announcements.
+
 ## Quality commands
 
 ```powershell
@@ -68,7 +78,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Latest verification: all 56 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Frontend ESLint and production build also pass after implementing the user and admin workflows. Coverage includes persistence, authentication and authorization, event management/search, ticket inventory, booking history, cancellation, and administrator seat additions. Browser review is still pending.
+Latest verification: all 56 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Frontend ESLint and production build pass. The exact name, venue, category, date, and price filters shown in the screenshot return one demo event through the API. Coverage includes persistence, authentication and authorization, event management/search, ticket inventory, booking history, cancellation, and administrator seat additions. Browser review is still pending.
 
 ## My AI Usage
 

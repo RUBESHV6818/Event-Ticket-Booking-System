@@ -77,6 +77,7 @@ function EventCard({ event, onBooked }) {
 const blankFilters = { name: "", venue: "", category: "", dateFrom: "", dateTo: "", minPrice: "", maxPrice: "" };
 
 function DiscoverPage() {
+  const { user } = useAuth();
   const [filters, setFilters] = useState(blankFilters);
   const [query, setQuery] = useState(blankFilters);
   const [events, setEvents] = useState([]);
@@ -84,6 +85,7 @@ function DiscoverPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const hasFilters = Object.values(query).some(Boolean);
   const loadEvents = useCallback(async (currentPage) => {
     setLoading(true); setError("");
     try {
@@ -115,7 +117,7 @@ function DiscoverPage() {
       </form>
       {error && <div className="notice notice-error" role="alert">{error}</div>}
       {loading ? <div className="loading-state"><span className="loading-mark" />Finding something good…</div> : events.length ? <><div className="event-grid">{events.map((event) => <EventCard key={event._id} event={event} onBooked={() => loadEvents(page)} />)}</div>
-        {pagination?.totalPages > 1 && <div className="pagination"><button className="button button-quiet" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button><span>Page {page} of {pagination.totalPages}</span><button className="button button-quiet" disabled={page >= pagination.totalPages} onClick={() => setPage(page + 1)}>Next →</button></div>}</> : <div className="empty-state"><span className="empty-spark">✳</span><h3>Nothing on this date yet.</h3><p>Try another search. The good stuff moves around.</p></div>}
+        {pagination?.totalPages > 1 && <div className="pagination"><button className="button button-quiet" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button><span>Page {page} of {pagination.totalPages}</span><button className="button button-quiet" disabled={page >= pagination.totalPages} onClick={() => setPage(page + 1)}>Next →</button></div>}</> : <div className="empty-state"><span className="empty-spark">✳</span><h3>{hasFilters ? "No events match these filters." : "The calendar is quiet right now."}</h3><p>{hasFilters ? "Try widening your search, or clear the filters to see every upcoming event." : "There aren’t any upcoming events listed yet. Check back soon."}</p>{hasFilters && <button className="button button-quiet" onClick={resetSearch}>Clear all filters</button>}{!hasFilters && user?.role === "admin" && <Link className="button button-dark" to="/admin">Add an event</Link>}</div>}
     </section>
   </main></PageFrame>;
 }
