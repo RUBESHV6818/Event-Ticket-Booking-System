@@ -1,6 +1,7 @@
 import express from "express";
 import healthRouter from "./routes/health.js";
 import authRouter from "./routes/auth.js";
+import eventsRouter from "./routes/events.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 
 export function createApp() {
@@ -10,6 +11,7 @@ export function createApp() {
   app.use(express.json());
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/events", eventsRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

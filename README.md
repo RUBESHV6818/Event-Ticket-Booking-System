@@ -4,7 +4,7 @@ Incubyte Software Craftsperson Apprenticeship assessment project.
 
 ## Project status
 
-Phases 1 through 3 are complete in the current working tree: project setup, MongoDB models, registration/login, JWT authentication, role checks, and protected admin provisioning. Event and booking APIs and the complete frontend workflows are still in progress.
+Phases 1 through 4 are complete: project setup, MongoDB models, registration/login, JWT authentication, role checks, protected admin provisioning, and event create/list/search/update/delete APIs. Booking and seat-management APIs and the frontend workflows are in progress.
 
 ## Technology
 
@@ -70,7 +70,7 @@ npm --prefix frontend run build
 
 Test and build results will be recorded after the corresponding implementation phases.
 
-Latest verification: 27 backend tests passed against the isolated MongoDB test database. This includes model constraints and persistence, registration/login, JWT expiry, authentication middleware, and role authorization. Frontend lint and production build also pass; later phases will extend coverage.
+Latest verification: all 44 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Coverage includes model persistence and constraints, authentication and authorization, and event management/search rules. Frontend lint and production build passed during initial setup; later phases will extend coverage.
 
 ## My AI Usage
 
