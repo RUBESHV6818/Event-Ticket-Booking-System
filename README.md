@@ -4,7 +4,7 @@ Incubyte Software Craftsperson Apprenticeship assessment project.
 
 ## Project status
 
-Backend phases 1 through 6 are complete: project setup, MongoDB models, authentication and roles, event management/search, booking and cancellation, and administrator seat additions. React application workflows are in progress.
+Backend phases 1 through 6 are complete: project setup, MongoDB models, authentication and roles, event management/search, booking and cancellation, and administrator seat additions. The React app now implements discovery/search, account forms, booking history, cancellation, and admin event/seat management; browser review and assessment evidence remain.
 
 ## Technology
 
@@ -68,13 +68,11 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Test and build results will be recorded after the corresponding implementation phases.
-
-Latest verification: all 56 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Coverage includes persistence, authentication and authorization, event management/search, ticket inventory, booking history, cancellation, and administrator seat additions. Frontend lint and production build passed during initial setup; the completed UI will receive a fresh verification.
+Latest verification: all 56 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Frontend ESLint and production build also pass after implementing the user and admin workflows. Coverage includes persistence, authentication and authorization, event management/search, ticket inventory, booking history, cancellation, and administrator seat additions. Browser review is still pending.
 
 ## My AI Usage
 
-I used OpenAI Codex to analyze the assessment PDF and prompt pack, scaffold the React and Express project, draft the Mongoose models, and write test-first model and authentication coverage. Codex also helped identify the assessment's commit-date and AI-attribution requirements.
+I used OpenAI Codex to analyze the assessment PDF and prompt pack, scaffold the React and Express project, implement the UI workflows, and write test-first backend coverage for models, authentication, event management, booking, and seat inventory. Codex also helped identify the assessment's commit-date and AI-attribution requirements.
 
 I reviewed the requirements against the PDF, inspected the generated code and test output, and adjusted the implementation where verification exposed issues. I chose Node.js, Express, MongoDB, and React from the assessment's allowed options and supplied the local MongoDB configuration. AI assistance sped up the initial setup and test drafting; I remain responsible for understanding, reviewing, and explaining the implementation.
 
