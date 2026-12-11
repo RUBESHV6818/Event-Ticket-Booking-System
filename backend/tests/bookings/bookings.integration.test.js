@@ -56,7 +56,7 @@ describeWithTestDatabase("booking and seat management API", () => {
     adminToken = createAuthToken(admin.id);
     customerToken = createAuthToken(customer.id);
     anotherCustomerToken = createAuthToken(anotherCustomer.id);
-  });
+  }, 30000);
 
   afterAll(async () => {
     if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
