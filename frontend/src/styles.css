@@ -50,15 +50,20 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .section-heading h2,.admin-panel-heading h2 { margin: 7px 0 0; font-family: Georgia,serif; font-size: 37px; font-weight: 400; letter-spacing: -.04em; }
 .section-aside { margin: 0 0 5px; color: #78827b; font-family: Georgia,serif; font-size: 15px; font-style: italic; }
-.filter-panel { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 14px 12px; align-items: end; margin-bottom: 30px; padding: 22px; border: 1px solid #e4e6df; border-radius: 10px; background: #f0f1eb; }
+.filter-panel { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 14px 12px; align-items: end; margin-bottom: 30px; padding: 22px; border: 1px solid #e2e7df; border-radius: 16px; background: #edf0e9; box-shadow: 0 10px 28px rgba(40,57,47,.045); }
 .filter-search { grid-column: span 2; }
 .filter-panel>label>span,.filter-dates label>span,.filter-prices label>span { color: #69766d; font-size: 8px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
 .filter-panel label,.form-stack label,.admin-form label { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: #59665e; font-size: 9px; font-weight: 700; letter-spacing: .04em; }
 .filter-panel input,.filter-panel select,.form-stack input,.admin-form input { width: 100%; min-width: 0; height: 44px; border: 1px solid #d6dcd3; border-radius: 6px; outline: none; background: #fff; padding: 0 12px; color: var(--ink); font-size: 12px; font-weight: 450; letter-spacing: 0; transition: border-color .15s ease,box-shadow .15s ease; }
-.filter-panel input:focus,.form-stack input:focus,.admin-form input:focus { border-color: #718577; box-shadow: 0 0 0 2px rgba(113,133,119,.12); }
+.filter-panel input,.filter-panel select { height: 50px; border: 1px solid #dbe2d9; border-radius: 12px; background: linear-gradient(180deg,#fff 0%,#fafbf8 100%); padding: 0 14px; box-shadow: 0 2px 5px rgba(36,54,43,.045),inset 0 1px 0 rgba(255,255,255,.9); transition: transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease; }
+.filter-panel label>span,.filter-dates label>span,.filter-prices label>span { transition: color .16s ease; }
+.filter-panel label:focus-within>span { color: var(--coral); }
+.filter-panel input:hover,.filter-panel select:hover { border-color: #c5d0c5; background: #fff; box-shadow: 0 4px 10px rgba(36,54,43,.07); transform: translateY(-1px); }
+.filter-panel input:focus,.filter-panel select:focus { border-color: #bd7656; background: #fff; box-shadow: 0 0 0 3px rgba(191,96,70,.13),0 4px 12px rgba(36,54,43,.07); transform: translateY(-1px); }
+.form-stack input:focus,.admin-form input:focus { border-color: #718577; box-shadow: 0 0 0 2px rgba(113,133,119,.12); }
 .filter-panel input::placeholder { color: #929d94; font-weight: 400; }
 .filter-dates,.filter-prices { display: grid; grid-column: span 2; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
-.filter-panel input[type="date"] { padding: 0 9px; font-size: 11px; }
+.filter-panel input[type="date"] { padding: 0 10px; font-size: 11px; }
 .filter-panel input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .65; }
 .filter-panel input[type="number"] { padding: 0 12px; }
 .filter-actions { grid-column: span 1; display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
