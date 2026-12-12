@@ -116,8 +116,8 @@ All routes below are under `/api`. “Admin” means an authenticated administra
 | `GET /health` | Public | Health and database status |
 | `POST /auth/register` | Public | Create a regular user account |
 | `POST /auth/login` | Public | Authenticate and receive a token |
-| `GET /events` | Public | List upcoming events |
-| `GET /events/search` | Public | Search/filter events |
+| `GET /events` | User | List upcoming events |
+| `GET /events/search` | User | Search/filter events |
 | `POST /events` | Admin | Create an event |
 | `PUT /events/:id` | Admin | Update event details |
 | `DELETE /events/:id` | Admin | Delete an event when booking history permits |
@@ -150,24 +150,25 @@ git diff --check
 
 Backend unit tests run without MongoDB. Backend integration and full-suite commands require `MONGODB_TEST_URI` and are guarded against using the development database. Frontend tests use Node's built-in runner and currently test pure presentation/session helpers; they do not replace browser-based journey testing.
 
-### Latest recorded results
+### Latest reproduced results (2026-12-12)
 
-- Last recorded successful backend full run: **102 tests across 12 suites passed**. The last available coverage summary reports **99.30% statements, 93.77% branches, 100% functions, and 99.30% lines**. The generated report is ignored at `backend/coverage/coverage-summary.json` and is not committed.
-- During the documentation audit on 2026-12-12, `npm --prefix backend run test:unit` passed **38 tests across 7 suites**. A fresh full coverage run could not complete because the configured local MongoDB at `127.0.0.1:27017` was unavailable. Therefore the 102-test figure is the previously recorded successful run, not a fresh result from this audit. Start the disposable test MongoDB and rerun `npm --prefix backend run test:coverage` before submission.
-- Frontend helper tests: **8 passed**. Frontend lint and production build passed in the frontend audit. There are no React component or browser end-to-end tests yet.
-- See [the test report](docs/TEST_REPORT.md) for the commands and limitations observed during the latest audit.
+- Backend unit tests: **38 passed across 7 suites**.
+- Backend integration tests: **65 passed across 5 suites**, using a fresh local disposable MongoDB instance and database name `gather_final_test`; `MONGODB_TEST_URI` was process-scoped. The test database name was distinct from the development database. No application or development data was used.
+- Backend full coverage run: **103 passed across 12 suites**. Coverage: **99.30% statements, 93.77% branches, 100% functions, and 99.30% lines**. The ignored report is at `backend/coverage/coverage-summary.json`.
+- Backend lint passed. Frontend helper tests: **8 passed**; frontend lint and production build passed.
+- See [the test report](docs/TEST_REPORT.md) for exact commands and the browser-verification limitation.
 
 ## Screenshots
 
-The assessment requires screenshots of the final user and admin interfaces. The `screenshots/` directory currently contains only `.gitkeep`; no final screenshots are included yet. Capture genuine screens from the running application and add them here before submission. Do not use mockups or screenshots that expose credentials or personal data.
+The assessment requires screenshots of the final user and admin interfaces. The `screenshots/` directory currently contains only `.gitkeep`; no final screenshots are included yet. Browser access was unavailable in the final audit, so no screenshots were fabricated. Capture genuine screens from the running application and add them here before submission. Do not use mockups or screenshots that expose credentials or personal data.
 
 ## Known limitations
 
 - Full browser verification at desktop, tablet, and mobile widths remains to be completed.
 - The frontend test suite covers helper behavior, not complete React workflows.
 - The frontend stores the JWT in `localStorage`; JavaScript running through an XSS vulnerability could read it. Production deployment should consider an HttpOnly, Secure, SameSite cookie design.
-- The assessment labels the Events API section “Protected,” while the current `GET /events` and `GET /events/search` routes are public. This behavior was chosen to allow browsing before sign-in, but it should be confirmed against the assessor's intended access policy.
-- The most recent full backend rerun was blocked by the unavailable local MongoDB test service; the earlier successful test and coverage results are reported separately above.
+- The PDF places event listing and search under “Events (Protected).” The safest reading is that these endpoints require a valid user token; the API and discovery routes now enforce that. Guests must register or sign in before discovery.
+- A complete desktop/tablet/mobile browser journey was not performed because the browser-control service reported that local browser access was unavailable. Automated frontend checks exercise helper functions, not rendered React workflows.
 - The assessment's full AI conversation-history requirement is not met yet; see `prompts/` status below.
 
 ## My AI Usage
@@ -180,4 +181,4 @@ I used Codex to analyze the assessment and development prompts, scaffold and ext
 
 **Reflection:** Codex helped move through implementation and test drafting faster and made it easier to investigate edge cases. Its suggestions still needed checking against the assessment, the existing code, and actual command results. The project owner remains responsible for the design decisions, final review, and explaining the code.
 
-Every existing commit includes the Codex co-author identity, but 15 of the 20 commit messages have only one blank line before the trailer; the assessment example requests two empty lines. The repository history has not been rewritten. The complete, unmodified AI conversation exports are also not present: `prompts/` currently contains only `.gitkeep`. Add genuine exports or complete saved conversations there before submission; do not replace them with this summary.
+Every existing commit includes the Codex co-author identity, but 15 of the 20 commit messages before this final update have only one blank line before the trailer; the assessment example requests two empty lines. The repository history has not been rewritten. The complete, unmodified AI conversation exports are also not present: `prompts/` currently contains only `.gitkeep`. Export the relevant complete Codex conversations without summarizing or altering their content and place those original exports in `prompts/` before submission; do not replace them with this summary.

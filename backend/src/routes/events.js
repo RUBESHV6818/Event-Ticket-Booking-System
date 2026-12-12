@@ -8,8 +8,8 @@ const router = Router();
 const adminOnly = [authenticate, requireRoles("admin")];
 
 router.post("/", ...adminOnly, create);
-router.get("/search", search);
-router.get("/", list);
+router.get("/search", authenticate, search);
+router.get("/", authenticate, list);
 router.post("/:id/book", authenticate, book);
 router.post("/:id/add-seats", ...adminOnly, addSeats);
 router.put("/:id", ...adminOnly, update);

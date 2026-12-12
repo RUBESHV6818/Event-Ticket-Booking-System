@@ -112,9 +112,18 @@ describe("event management API", () => {
     expect(nullPrice.status).toBe(400);
   });
 
+  it("requires authentication to list and search events", async () => {
+    const listing = await request(app).get("/api/events");
+    const search = await request(app).get("/api/events/search");
+
+    expect(listing.status).toBe(401);
+    expect(search.status).toBe(401);
+  });
+
   it("lists only upcoming events in start-time order with pagination metadata", async () => {
     await addSearchFixtures();
-    const response = await request(app).get("/api/events?page=1&limit=1");
+    const response = await request(app).get("/api/events?page=1&limit=1")
+      .set("Authorization", `Bearer ${userToken}`);
     expect(response.status).toBe(200);
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0].eventCode).toBe("EVT-JAZZ");
@@ -130,7 +139,8 @@ describe("event management API", () => {
     ["combined filters", "venue=Studio&category=theatre&minPrice=70&maxPrice=90", "EVT-PLAY"],
   ])("searches upcoming events by %s", async (_label, query, expectedCode) => {
     await addSearchFixtures();
-    const response = await request(app).get(`/api/events/search?${query}`);
+    const response = await request(app).get(`/api/events/search?${query}`)
+      .set("Authorization", `Bearer ${userToken}`);
     expect(response.status).toBe(200);
     expect(response.body.events.map((event) => event.eventCode)).toEqual([expectedCode]);
   });
@@ -138,15 +148,19 @@ describe("event management API", () => {
   it("includes events throughout the inclusive dateTo day", async () => {
     await Event.create(eventRecord({ eventCode: "EVT-ENDDAY", date: endDayDate }));
     const eventDay = utcDateOnly(endDayDate);
-    const response = await request(app).get(`/api/events/search?dateFrom=${eventDay}&dateTo=${eventDay}`);
+    const response = await request(app).get(`/api/events/search?dateFrom=${eventDay}&dateTo=${eventDay}`)
+      .set("Authorization", `Bearer ${userToken}`);
     expect(response.status).toBe(200);
     expect(response.body.events.map((event) => event.eventCode)).toEqual(["EVT-ENDDAY"]);
   });
 
   it("rejects invalid search ranges and invalid pagination", async () => {
-    const invalidRange = await request(app).get("/api/events/search?minPrice=100&maxPrice=20");
-    const invalidDate = await request(app).get("/api/events/search?dateFrom=bad-date");
-    const invalidPage = await request(app).get("/api/events?page=0");
+    const invalidRange = await request(app).get("/api/events/search?minPrice=100&maxPrice=20")
+      .set("Authorization", `Bearer ${userToken}`);
+    const invalidDate = await request(app).get("/api/events/search?dateFrom=bad-date")
+      .set("Authorization", `Bearer ${userToken}`);
+    const invalidPage = await request(app).get("/api/events?page=0")
+      .set("Authorization", `Bearer ${userToken}`);
     expect(invalidRange.status).toBe(400);
     expect(invalidDate.status).toBe(400);
     expect(invalidPage.status).toBe(400);
