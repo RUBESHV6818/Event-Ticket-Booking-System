@@ -59,7 +59,15 @@ export async function listAdminEvents(query) {
     Event.find(filter).select(EVENT_FIELDS).sort({ date: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     Event.countDocuments(filter),
   ]);
-  return { events, pagination: { page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) } };
+  const bookingCounts = events.length ? await Booking.aggregate([
+    { $match: { event: { $in: events.map((event) => event._id) } } },
+    { $group: { _id: "$event", count: { $sum: 1 } } },
+  ]) : [];
+  const countByEvent = new Map(bookingCounts.map(({ _id, count }) => [String(_id), count]));
+  return {
+    events: events.map((event) => ({ ...event, bookingCount: countByEvent.get(String(event._id)) ?? 0 })),
+    pagination: { page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) },
+  };
 }
 
 export async function listAdminBookings(query) {

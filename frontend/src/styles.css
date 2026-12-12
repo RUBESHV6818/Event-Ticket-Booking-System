@@ -206,7 +206,9 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .admin-actions { display: flex; gap: 7px; margin-top: 12px; }
 .admin-actions button { border: 1px solid #d3dbd1; background: transparent; padding: 8px 10px; color: #45564b; font-size: 9px; }
 .admin-actions button:hover { border-color: #7f9382; }
+.admin-actions button:disabled { cursor: not-allowed; opacity: .45; }
 .admin-actions .danger-action { color: #a44b39; }
+.booking-history-note { margin-top: 8px !important; color: #98533e !important; font-size: 9px !important; }
 .admin-edit-form { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 16px; padding: 16px; background: #f0f1eb; }
 .admin-edit-form label,.seat-add-form label { display: flex; flex-direction: column; gap: 6px; color: #59665e; font-size: 9px; font-weight: 700; }
 .admin-edit-form input,.seat-add-form input { height: 35px; border: 1px solid #d6dcd3; border-radius: 2px; outline: none; background: #fbfbf8; padding: 0 9px; font-size: 11px; }

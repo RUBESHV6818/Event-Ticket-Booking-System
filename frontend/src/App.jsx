@@ -273,6 +273,26 @@ function AdminPage() {
     finally { setEventsLoading(false); }
   }, [eventPage, eventQuery]);
   useEffect(() => { loadEvents(); }, [loadEvents]);
+  useEffect(() => {
+    if (!editingId && !seatEventId) return undefined;
+    function closeOnOutsideClick(event) {
+      if (event.target.closest(".admin-edit-form, .seat-add-form")) return;
+      setEditingId("");
+      setSeatEventId("");
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") {
+        setEditingId("");
+        setSeatEventId("");
+      }
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [editingId, seatEventId]);
   async function createEvent(event) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
@@ -316,7 +336,8 @@ function AdminPage() {
     {error && <div className="notice notice-error" role="alert">{error}</div>}{message && <div className="notice notice-success" role="status">{message}</div>}
     <section className="admin-events"><div className="section-heading"><div><p className="eyebrow">UP NEXT</p><h2>Current events</h2></div></div><form className="admin-event-search" onSubmit={submitEventSearch}><input aria-label="Search events" placeholder="Search event, code, venue, or category" value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} /><button className="button button-quiet">Search</button></form>{events.length ? <div className="admin-event-list">{events.map((event) => <article className="admin-event-row" key={event._id}>
       <div className="admin-event-summary"><span className="event-time">{formatDate(event.date, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })} · {event.eventCode}</span><h3>{event.name}</h3><p>{event.venue} · {event.category} · ${Number(event.ticketPrice).toFixed(2)} per ticket · {event.availableSeats} of {event.totalSeats} seats open</p>
-        <div className="admin-actions"><button onClick={() => beginEdit(event)}>Edit details</button><button onClick={() => { setSeatEventId(seatEventId === event._id ? "" : event._id); setEditingId(""); setSeatCount(""); }}>Add seats</button><button className="danger-action" onClick={() => removeEvent(event)}>Delete</button></div>
+        <div className="admin-actions"><button onClick={() => beginEdit(event)}>Edit details</button><button onClick={() => { setSeatEventId(seatEventId === event._id ? "" : event._id); setEditingId(""); setSeatCount(""); }}>Add seats</button><button className="danger-action" disabled={event.bookingCount > 0} title={event.bookingCount > 0 ? "This event has booking history and cannot be deleted." : "Delete this event"} onClick={() => removeEvent(event)}>Delete</button></div>
+        {event.bookingCount > 0 && <p className="booking-history-note">Has {event.bookingCount} booking {event.bookingCount === 1 ? "record" : "records"}; deletion is disabled to protect booking history.</p>}
         {editingId === event._id && <form className="admin-edit-form" onSubmit={(e) => saveEdit(e, event)}><label>Event code<input required value={editForm.eventCode} onChange={(e) => setEditForm({ ...editForm, eventCode: e.target.value })} /></label><label>Name<input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} /></label><label>Venue<input required value={editForm.venue} onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })} /></label><label>Category<input required value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} /></label><label>Date and time<input required type="datetime-local" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })} /></label><label>Ticket price<input required type="number" min="0" step="0.01" value={editForm.ticketPrice} onChange={(e) => setEditForm({ ...editForm, ticketPrice: e.target.value })} /></label><label>Total seats<input required type="number" min={event.totalSeats - event.availableSeats} step="1" value={editForm.totalSeats} onChange={(e) => setEditForm({ ...editForm, totalSeats: e.target.value })} /></label><div className="edit-form-actions"><button className="button button-dark button-small">Save changes</button><button className="button button-quiet button-small" type="button" onClick={() => setEditingId("")}>Cancel</button></div></form>}
         {seatEventId === event._id && <form className="seat-add-form" onSubmit={(e) => addSeats(e, event)}><label>Add seats to {event.name}<input required type="number" min="1" step="1" value={seatCount} onChange={(e) => setSeatCount(e.target.value)} placeholder="How many?" /></label><button className="button button-dark button-small">Add seats</button></form>}
       </div>

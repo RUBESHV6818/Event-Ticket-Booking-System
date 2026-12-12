@@ -64,13 +64,15 @@ describeWithTestDatabase("admin dashboard and booking management API", () => {
   });
 
   it("lists past and upcoming events for administrators with pagination", async () => {
-    await Event.create([
+    const [upcoming] = await Event.create([
       { eventCode: "ADM-FUTURE", name: "Future Show", venue: "Hall", category: "Music", date: "2030-04-20T19:00:00Z", ticketPrice: 20, totalSeats: 12, availableSeats: 12 },
       { eventCode: "ADM-OLD", name: "Old Show", venue: "Hall", category: "Music", date: "2020-04-20T19:00:00Z", ticketPrice: 20, totalSeats: 12, availableSeats: 12 },
     ]);
+    await Booking.create({ user: guest.id, event: upcoming.id, tickets: 1, ticketPriceAtBooking: 20, totalPrice: 20 });
     const response = await request(app).get("/api/admin/events?page=1&limit=1").set("Authorization", `Bearer ${adminToken}`);
     expect(response.status).toBe(200);
     expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0].bookingCount).toBe(1);
     expect(response.body.pagination).toMatchObject({ page: 1, limit: 1, totalItems: 2, totalPages: 2 });
   });
 
