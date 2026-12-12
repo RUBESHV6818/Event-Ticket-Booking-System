@@ -1,15 +1,20 @@
 import mongoose from "mongoose";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createApp } from "../../src/app.js";
 import { createAuthToken } from "../../src/utils/jwt.js";
 import User from "../../src/models/User.js";
 import Event from "../../src/models/Event.js";
 import Booking from "../../src/models/Booking.js";
 import { connectTestDatabase } from "../database-safety.js";
+import { createTestDates, utcDateOnly } from "../test-dates.js";
 
 describe("event management API", () => {
   const app = createApp();
+  const dates = createTestDates();
+  const jazzDate = dates.future(40, 18);
+  const playDate = dates.future(60, 18);
+  const endDayDate = dates.future(70, 18);
   let adminToken;
   let userToken;
 
@@ -18,7 +23,7 @@ describe("event management API", () => {
     name: "City Jazz Night",
     venue: "Civic Hall",
     category: "concert",
-    date: "2030-06-01T19:00:00.000Z",
+    date: dates.future(),
     ticketPrice: 24.5,
     totalSeats: 120,
     ...overrides,
@@ -31,9 +36,9 @@ describe("event management API", () => {
 
   async function addSearchFixtures() {
     await Event.create([
-      eventRecord({ eventCode: "EVT-JAZZ", name: "Jazz Evening", venue: "Hall Alpha", date: "2030-06-20T18:00:00.000Z", ticketPrice: 20, totalSeats: 30 }),
-      eventRecord({ eventCode: "EVT-PLAY", name: "Modern Play", venue: "Studio Beta", category: "theatre", date: "2030-07-10T18:00:00.000Z", ticketPrice: 80, totalSeats: 40 }),
-      eventRecord({ eventCode: "EVT-PAST", name: "Past Concert", venue: "Hall Alpha", date: "2020-01-01T18:00:00.000Z", ticketPrice: 15, totalSeats: 20 }),
+      eventRecord({ eventCode: "EVT-JAZZ", name: "Jazz Evening", venue: "Hall Alpha", date: jazzDate, ticketPrice: 20, totalSeats: 30 }),
+      eventRecord({ eventCode: "EVT-PLAY", name: "Modern Play", venue: "Studio Beta", category: "theatre", date: playDate, ticketPrice: 80, totalSeats: 40 }),
+      eventRecord({ eventCode: "EVT-PAST", name: "Past Concert", venue: "Hall Alpha", date: dates.past(), ticketPrice: 15, totalSeats: 20 }),
     ]);
   }
 
@@ -43,6 +48,7 @@ describe("event management API", () => {
   }, 30000);
 
   beforeEach(async () => {
+    jest.restoreAllMocks();
     await Promise.all([Booking.deleteMany({}), Event.deleteMany({}), User.deleteMany({})]);
     const admin = await User.create({ name: "Event Admin", email: "event-admin@example.com", password: "Craft@12345", role: "admin" });
     const user = await User.create({ name: "Regular User", email: "regular@example.com", password: "Craft@12345" });
@@ -61,6 +67,31 @@ describe("event management API", () => {
     expect(response.body.event).toMatchObject({ eventCode: "EVT-500", totalSeats: 120, availableSeats: 120 });
     const stored = await Event.findOne({ eventCode: "EVT-500" });
     expect(stored.availableSeats).toBe(120);
+  });
+
+  it("forwards an unexpected event creation database error without creating an event", async () => {
+    const createFailure = jest.spyOn(Event, "create").mockRejectedValueOnce(new Error("temporary event write failure"));
+    const response = await request(app).post("/api/events")
+      .set("Authorization", `Bearer ${adminToken}`).send(eventPayload());
+
+    expect(response.status).toBe(500);
+    expect(response.body.error.message).toBe("temporary event write failure");
+    expect(await Event.countDocuments()).toBe(0);
+    createFailure.mockRestore();
+  });
+
+  it("forwards an unexpected event update database error and preserves stored fields", async () => {
+    const event = await Event.create(eventRecord({ eventCode: "EVT-DB-ERROR" }));
+    const updateFailure = jest.spyOn(Event, "findOneAndUpdate").mockReturnValueOnce({
+      select: () => Promise.reject(new Error("temporary event update failure")),
+    });
+    const response = await request(app).put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`).send({ name: "Must Not Persist" });
+
+    expect(response.status).toBe(500);
+    expect(response.body.error.message).toBe("temporary event update failure");
+    expect(await Event.findById(event.id)).toMatchObject({ name: "City Jazz Night", availableSeats: 120 });
+    updateFailure.mockRestore();
   });
 
   it("rejects duplicate event codes with a conflict", async () => {
@@ -94,7 +125,7 @@ describe("event management API", () => {
     ["name", "name=Jazz", "EVT-JAZZ"],
     ["venue", "venue=Studio", "EVT-PLAY"],
     ["category", "category=theatre", "EVT-PLAY"],
-    ["date range", "dateFrom=2030-07-01&dateTo=2030-07-31", "EVT-PLAY"],
+    ["date range", `dateFrom=${utcDateOnly(playDate)}&dateTo=${utcDateOnly(playDate)}`, "EVT-PLAY"],
     ["price range", "minPrice=70&maxPrice=90", "EVT-PLAY"],
     ["combined filters", "venue=Studio&category=theatre&minPrice=70&maxPrice=90", "EVT-PLAY"],
   ])("searches upcoming events by %s", async (_label, query, expectedCode) => {
@@ -105,8 +136,9 @@ describe("event management API", () => {
   });
 
   it("includes events throughout the inclusive dateTo day", async () => {
-    await Event.create(eventRecord({ eventCode: "EVT-ENDDAY", date: "2030-07-31T18:00:00.000Z" }));
-    const response = await request(app).get("/api/events/search?dateFrom=2030-07-31&dateTo=2030-07-31");
+    await Event.create(eventRecord({ eventCode: "EVT-ENDDAY", date: endDayDate }));
+    const eventDay = utcDateOnly(endDayDate);
+    const response = await request(app).get(`/api/events/search?dateFrom=${eventDay}&dateTo=${eventDay}`);
     expect(response.status).toBe(200);
     expect(response.body.events.map((event) => event.eventCode)).toEqual(["EVT-ENDDAY"]);
   });
@@ -158,7 +190,7 @@ describe("event management API", () => {
     await event.save();
 
     const invalidCapacity = await request(app).put(`/api/events/${event.id}`).set("Authorization", `Bearer ${adminToken}`).send({ totalSeats: 2 });
-    const rescheduled = await request(app).put(`/api/events/${event.id}`).set("Authorization", `Bearer ${adminToken}`).send({ date: "2031-01-01T18:00:00.000Z" });
+    const rescheduled = await request(app).put(`/api/events/${event.id}`).set("Authorization", `Bearer ${adminToken}`).send({ date: dates.future(90, 18).toISOString() });
     expect(invalidCapacity.status).toBe(409);
     expect(rescheduled.status).toBe(409);
     const unchanged = await Event.findById(event.id);
@@ -166,13 +198,42 @@ describe("event management API", () => {
     expect(unchanged.availableSeats).toBe(2);
   });
 
-  it("rejects deleting an event with booking history", async () => {
-    const event = await Event.create(eventRecord());
+  it("preserves sold seats when an administrator increases event capacity", async () => {
+    const event = await Event.create(eventRecord({ eventCode: "EVT-CAPACITY", totalSeats: 10, availableSeats: 6 }));
     const user = await User.findOne({ email: "regular@example.com" });
-    await Booking.create({ user: user.id, event: event.id, tickets: 1, ticketPriceAtBooking: 24.5, totalPrice: 24.5 });
+    await Booking.create({ user: user.id, event: event.id, tickets: 4, ticketPriceAtBooking: 24.5, totalPrice: 98 });
+
+    const response = await request(app).put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`).send({ totalSeats: 12 });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event).toMatchObject({ totalSeats: 12, availableSeats: 8 });
+    expect((await Event.findById(event.id)).availableSeats).toBe(12 - 4);
+  });
+
+  it("rejects deleting an event with booking history", async () => {
+    const event = await Event.create(eventRecord({ totalSeats: 1, availableSeats: 0 }));
+    const user = await User.findOne({ email: "regular@example.com" });
+    const booking = await Booking.create({ user: user.id, event: event.id, tickets: 1, ticketPriceAtBooking: 24.5, totalPrice: 24.5 });
     const response = await request(app).delete(`/api/events/${event.id}`).set("Authorization", `Bearer ${adminToken}`);
     expect(response.status).toBe(409);
     expect(await Event.exists({ _id: event.id })).toBeTruthy();
+    expect((await Event.findById(event.id)).availableSeats).toBe(0);
+    expect(await Booking.exists({ _id: booking.id, event: event.id })).toBeTruthy();
+  });
+
+  it("preserves an event and its inventory when the conditional delete detects a concurrent change", async () => {
+    const event = await Event.create(eventRecord({ eventCode: "EVT-DELETE-RACE", totalSeats: 6, availableSeats: 6 }));
+    const deleteConflict = jest.spyOn(Event, "deleteOne").mockResolvedValueOnce({ deletedCount: 0 });
+
+    const response = await request(app).delete(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.message).toBe("Event inventory changed during deletion. Refresh and try again.");
+    expect(await Event.findById(event.id)).toMatchObject({ totalSeats: 6, availableSeats: 6 });
+    expect(await Booking.countDocuments({ event: event.id })).toBe(0);
+    deleteConflict.mockRestore();
   });
 
   it("deletes an event without booking history and rejects malformed delete ids", async () => {

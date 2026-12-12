@@ -1,8 +1,9 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { useAuth } from "./context/useAuth.js";
 import api, { getErrorMessage } from "./lib/api.js";
+import { formatBookingTotal, getDiscoverState, getTicketOptions, isEventBookable } from "./lib/event-presentation.js";
 
 function SiteHeader() {
   const { user, logout } = useAuth();
@@ -50,7 +51,7 @@ function EventCard({ event, onBooked }) {
   const [message, setMessage] = useState("");
   const soldOut = event.availableSeats < 1;
   const date = new Date(event.date);
-  const started = date <= new Date();
+  const started = !isEventBookable(event) && !soldOut;
 
   async function bookTickets() {
     if (!user) return navigate("/login");
@@ -72,8 +73,8 @@ function EventCard({ event, onBooked }) {
     <div className="event-card-content">
       <p className="event-time">{formatDate(event.date, { weekday: "long", month: "short", day: "numeric" })} <span>·</span> {formatDate(event.date, { hour: "numeric", minute: "2-digit" })}</p>
       <h3>{event.name}</h3><p className="event-venue">{event.venue}</p>
-      <div className="event-card-bottom"><div><strong>${Number(event.ticketPrice).toFixed(2)}</strong><span className="seat-note">{started ? "Event started" : soldOut ? "Sold out" : `${event.availableSeats} seats left`}</span></div>
-        <div className="booking-controls"><label className="sr-only" htmlFor={`tickets-${event._id}`}>Tickets for {event.name}</label><select id={`tickets-${event._id}`} value={tickets} disabled={soldOut || started} onChange={(e) => setTickets(Number(e.target.value))}>{Array.from({ length: Math.max(1, Math.min(event.availableSeats, 8)) }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count}</option>)}</select><button className="button button-dark button-small" aria-busy={busy} disabled={busy || soldOut || started} onClick={bookTickets}>{busy ? <><span className="booking-spinner" aria-hidden="true" />Book</> : started ? "Started" : soldOut ? "Sold out" : "Book"}</button></div>
+      <div className="event-card-bottom"><div><strong>${Number(event.ticketPrice).toFixed(2)} each</strong><span className="seat-note">Total: ${formatBookingTotal(event.ticketPrice, tickets)}</span><span className="seat-note">{started ? "Event started" : soldOut ? "Sold out" : `${event.availableSeats} seats left`}</span></div>
+        <div className="booking-controls"><label className="sr-only" htmlFor={`tickets-${event._id}`}>Tickets for {event.name}</label><select id={`tickets-${event._id}`} value={tickets} disabled={soldOut || started} onChange={(e) => setTickets(Number(e.target.value))}>{getTicketOptions(event.availableSeats).map((count) => <option key={count} value={count}>{count}</option>)}</select><button className="button button-dark button-small" aria-busy={busy} disabled={busy || soldOut || started} onClick={bookTickets}>{busy ? <><span className="booking-spinner" aria-hidden="true" />Book</> : started ? "Started" : soldOut ? "Sold out" : "Book"}</button></div>
       </div>
       <p className="inline-message" role="status" aria-live="polite">{message}</p>
     </div>
@@ -93,6 +94,7 @@ function DiscoverPage() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const hasFilters = Object.values(query).some(Boolean);
+  const discoverState = getDiscoverState({ loading, eventCount: events.length, error });
   const loadEvents = useCallback(async (currentPage, { silent = false } = {}) => {
     if (!silent) setLoading(true);
     setError("");
@@ -101,7 +103,7 @@ function DiscoverPage() {
       const endpoint = Object.keys(params).length ? "/events/search" : "/events";
       const { data } = await api.get(endpoint, { params: { ...params, page: currentPage, limit: 9 } });
       setEvents(data.events); setPagination(data.pagination);
-    } catch (requestError) { setError(getErrorMessage(requestError)); }
+    } catch (requestError) { setEvents([]); setPagination(null); setError(getErrorMessage(requestError)); }
     finally { setLoading(false); }
   }, [query]);
 
@@ -129,8 +131,8 @@ function DiscoverPage() {
         <div className="filter-actions"><button className="button button-dark" type="submit">Apply filters</button><button className="reset-button" type="button" onClick={resetSearch}>Clear filters</button></div>
       </form>
       {error && <div className="notice notice-error" role="alert">{error}</div>}
-      {loading && !events.length ? <div className="loading-state"><span className="loading-mark" />Finding something good…</div> : events.length ? <><div className="event-grid">{events.map((event) => <EventCard key={event._id} event={event} onBooked={(notice) => { setToast(notice); return loadEvents(page, { silent: true }); }} />)}</div>
-        {pagination?.totalPages > 1 && <div className="pagination"><button className="button button-quiet" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button><span>Page {page} of {pagination.totalPages}</span><button className="button button-quiet" disabled={page >= pagination.totalPages} onClick={() => setPage(page + 1)}>Next →</button></div>}</> : <div className="empty-state"><span className="empty-spark">✳</span><h3>{hasFilters ? "No events match these filters." : "The calendar is quiet right now."}</h3><p>{hasFilters ? "Try widening your search, or clear the filters to see every upcoming event." : "There aren’t any upcoming events listed yet. Check back soon."}</p>{hasFilters && <button className="button button-quiet" onClick={resetSearch}>Clear all filters</button>}{!hasFilters && user?.role === "admin" && <Link className="button button-dark" to="/admin">Add an event</Link>}</div>}
+      {discoverState === "loading" ? <div className="loading-state"><span className="loading-mark" />Finding something good…</div> : discoverState === "events" ? <><div className="event-grid">{events.map((event) => <EventCard key={event._id} event={event} onBooked={(notice) => { setToast(notice); return loadEvents(page, { silent: true }); }} />)}</div>
+        {pagination?.totalPages > 1 && <div className="pagination"><button className="button button-quiet" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button><span>Page {page} of {pagination.totalPages}</span><button className="button button-quiet" disabled={page >= pagination.totalPages} onClick={() => setPage(page + 1)}>Next →</button></div>}</> : discoverState === "empty" ? <div className="empty-state"><span className="empty-spark">✳</span><h3>{hasFilters ? "No events match these filters." : "The calendar is quiet right now."}</h3><p>{hasFilters ? "Try widening your search, or clear the filters to see every upcoming event." : "There aren’t any upcoming events listed yet. Check back soon."}</p>{hasFilters && <button className="button button-quiet" onClick={resetSearch}>Clear all filters</button>}{!hasFilters && user?.role === "admin" && <Link className="button button-dark" to="/admin">Add an event</Link>}</div> : null}
     </section>
   </main></PageFrame>;
 }
@@ -266,6 +268,8 @@ function AdminPage() {
   const [seatCount, setSeatCount] = useState("");
   const [eventsLoading, setEventsLoading] = useState(true);
   const [error, setError] = useState(""); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
+  const actionLock = useRef(false);
+  const [actionBusy, setActionBusy] = useState(false);
   const loadEvents = useCallback(async ({ page = eventPage, search = eventQuery } = {}) => {
     setEventsLoading(true); setError("");
     try { const params = { page, limit: 20 }; if (search) params.search = search; const { data } = await api.get("/admin/events", { params }); setEvents(data.events); setEventPagination(data.pagination); }
@@ -276,12 +280,13 @@ function AdminPage() {
   useEffect(() => {
     if (!editingId && !seatEventId) return undefined;
     function closeOnOutsideClick(event) {
+      if (actionLock.current) return;
       if (event.target.closest(".admin-edit-form, .seat-add-form")) return;
       setEditingId("");
       setSeatEventId("");
     }
     function closeOnEscape(event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !actionLock.current) {
         setEditingId("");
         setSeatEventId("");
       }
@@ -309,18 +314,24 @@ function AdminPage() {
     setSeatEventId("");
   }
   async function saveEdit(submitEvent, event) {
-    submitEvent.preventDefault(); setError(""); setMessage("");
+    submitEvent.preventDefault();
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true); setError(""); setMessage("");
     try {
       await api.put(`/events/${event._id}`, { ...editForm, date: new Date(editForm.date).toISOString(), ticketPrice: Number(editForm.ticketPrice), totalSeats: Number(editForm.totalSeats) });
       setEditingId(""); setMessage("Event details updated."); await loadEvents();
     } catch (requestError) { setError(getErrorMessage(requestError)); }
+    finally { actionLock.current = false; setActionBusy(false); }
   }
   async function addSeats(submitEvent, event) {
-    submitEvent.preventDefault(); setError(""); setMessage("");
+    submitEvent.preventDefault();
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true); setError(""); setMessage("");
     try {
       await api.post(`/events/${event._id}/add-seats`, { seats: Number(seatCount) });
       setSeatEventId(""); setSeatCount(""); setMessage("Seats added."); await loadEvents();
     } catch (requestError) { setError(getErrorMessage(requestError)); }
+    finally { actionLock.current = false; setActionBusy(false); }
   }
   async function removeEvent(event) {
     if (!window.confirm(`Remove “${event.name}” from the event list?`)) return;
@@ -336,10 +347,10 @@ function AdminPage() {
     {error && <div className="notice notice-error" role="alert">{error}</div>}{message && <div className="notice notice-success" role="status">{message}</div>}
     <section className="admin-events"><div className="section-heading"><div><p className="eyebrow">UP NEXT</p><h2>Current events</h2></div></div><form className="admin-event-search" onSubmit={submitEventSearch}><input aria-label="Search events" placeholder="Search event, code, venue, or category" value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} /><button className="button button-quiet">Search</button></form>{events.length ? <div className="admin-event-list">{events.map((event) => <article className="admin-event-row" key={event._id}>
       <div className="admin-event-summary"><span className="event-time">{formatDate(event.date, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })} · {event.eventCode}</span><h3>{event.name}</h3><p>{event.venue} · {event.category} · ${Number(event.ticketPrice).toFixed(2)} per ticket · {event.availableSeats} of {event.totalSeats} seats open</p>
-        <div className="admin-actions"><button onClick={() => beginEdit(event)}>Edit details</button><button onClick={() => { setSeatEventId(seatEventId === event._id ? "" : event._id); setEditingId(""); setSeatCount(""); }}>Add seats</button><button className="danger-action" disabled={event.bookingCount > 0} title={event.bookingCount > 0 ? "This event has booking history and cannot be deleted." : "Delete this event"} onClick={() => removeEvent(event)}>Delete</button></div>
+        <div className="admin-actions"><button disabled={actionBusy} onClick={() => beginEdit(event)}>Edit details</button><button disabled={actionBusy} onClick={() => { setSeatEventId(seatEventId === event._id ? "" : event._id); setEditingId(""); setSeatCount(""); }}>Add seats</button><button className="danger-action" disabled={actionBusy || event.bookingCount > 0} title={event.bookingCount > 0 ? "This event has booking history and cannot be deleted." : "Delete this event"} onClick={() => removeEvent(event)}>Delete</button></div>
         {event.bookingCount > 0 && <p className="booking-history-note">Has {event.bookingCount} booking {event.bookingCount === 1 ? "record" : "records"}; deletion is disabled to protect booking history.</p>}
-        {editingId === event._id && <form className="admin-edit-form" onSubmit={(e) => saveEdit(e, event)}><label>Event code<input required value={editForm.eventCode} onChange={(e) => setEditForm({ ...editForm, eventCode: e.target.value })} /></label><label>Name<input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} /></label><label>Venue<input required value={editForm.venue} onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })} /></label><label>Category<input required value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} /></label><label>Date and time<input required type="datetime-local" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })} /></label><label>Ticket price<input required type="number" min="0" step="0.01" value={editForm.ticketPrice} onChange={(e) => setEditForm({ ...editForm, ticketPrice: e.target.value })} /></label><label>Total seats<input required type="number" min={event.totalSeats - event.availableSeats} step="1" value={editForm.totalSeats} onChange={(e) => setEditForm({ ...editForm, totalSeats: e.target.value })} /></label><div className="edit-form-actions"><button className="button button-dark button-small">Save changes</button><button className="button button-quiet button-small" type="button" onClick={() => setEditingId("")}>Cancel</button></div></form>}
-        {seatEventId === event._id && <form className="seat-add-form" onSubmit={(e) => addSeats(e, event)}><label>Add seats to {event.name}<input required type="number" min="1" step="1" value={seatCount} onChange={(e) => setSeatCount(e.target.value)} placeholder="How many?" /></label><button className="button button-dark button-small">Add seats</button></form>}
+        {editingId === event._id && <form className="admin-edit-form" onSubmit={(e) => saveEdit(e, event)}><label>Event code<input required value={editForm.eventCode} onChange={(e) => setEditForm({ ...editForm, eventCode: e.target.value })} /></label><label>Name<input required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} /></label><label>Venue<input required value={editForm.venue} onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })} /></label><label>Category<input required value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} /></label><label>Date and time<input required type="datetime-local" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })} /></label><label>Ticket price<input required type="number" min="0" step="0.01" value={editForm.ticketPrice} onChange={(e) => setEditForm({ ...editForm, ticketPrice: e.target.value })} /></label><label>Total seats<input required type="number" min={event.totalSeats - event.availableSeats} step="1" value={editForm.totalSeats} onChange={(e) => setEditForm({ ...editForm, totalSeats: e.target.value })} /></label><div className="edit-form-actions"><button className="button button-dark button-small" disabled={actionBusy}>{actionBusy ? "Saving…" : "Save changes"}</button><button className="button button-quiet button-small" type="button" disabled={actionBusy} onClick={() => setEditingId("")}>Cancel</button></div></form>}
+        {seatEventId === event._id && <form className="seat-add-form" onSubmit={(e) => addSeats(e, event)}><label>Add seats to {event.name}<input required type="number" min="1" step="1" value={seatCount} onChange={(e) => setSeatCount(e.target.value)} placeholder="How many?" /></label><button className="button button-dark button-small" disabled={actionBusy}>{actionBusy ? "Adding…" : "Add seats"}</button></form>}
       </div>
     </article>)}</div> : eventsLoading ? <div className="loading-state"><span className="loading-mark" />Loading events…</div> : <div className="empty-state"><h3>{eventQuery ? "No events match that search." : "No events yet."}</h3><p>{eventQuery ? "Try another event name, code, venue, or category." : "Create one above to get started."}</p></div>}{eventPagination?.totalPages > 1 && <div className="pagination"><button className="button button-quiet" disabled={eventPage <= 1} onClick={() => setEventPage(eventPage - 1)}>← Previous</button><span>Page {eventPage} of {eventPagination.totalPages}</span><button className="button button-quiet" disabled={eventPage >= eventPagination.totalPages} onClick={() => setEventPage(eventPage + 1)}>Next →</button></div>}</section>
   </main>;

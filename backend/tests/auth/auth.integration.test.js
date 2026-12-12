@@ -1,7 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createApp } from "../../src/app.js";
 import { authenticate } from "../../src/middleware/authenticate.js";
 import { requireRoles } from "../../src/middleware/authorize.js";
@@ -19,6 +20,7 @@ describe("authentication API and middleware", () => {
     app = createApp();
     protectedApp = express();
     protectedApp.get("/admin", authenticate, requireRoles("admin"), (req, res) => res.json({ id: req.user.id }));
+    protectedApp.use((error, _req, res, _next) => res.status(500).json({ error: error.message }));
   }, 30000);
 
   beforeEach(async () => User.deleteMany({}));
@@ -85,6 +87,35 @@ describe("authentication API and middleware", () => {
     const expired = createAuthToken(new mongoose.Types.ObjectId().toString(), "-1s");
     const expiredResponse = await request(protectedApp).get("/admin").set("Authorization", `Bearer ${expired}`);
     expect([missing.status, invalid.status, expiredResponse.status]).toEqual([401, 401, 401]);
+  });
+
+  it("reports the connected database state from the health endpoint", async () => {
+    const response = await request(app).get("/api/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok", database: "connected" });
+  });
+
+  it("rejects signed tokens without a string subject and tokens for deleted users", async () => {
+    const nonStringSubject = jwt.sign({ sub: 123 }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    const missingUser = createAuthToken(new mongoose.Types.ObjectId().toString());
+    const malformed = await request(protectedApp).get("/admin").set("Authorization", `Bearer ${nonStringSubject}`);
+    const deleted = await request(protectedApp).get("/admin").set("Authorization", `Bearer ${missingUser}`);
+
+    expect(malformed.status).toBe(401);
+    expect(deleted.status).toBe(401);
+  });
+
+  it("forwards unexpected account lookup failures to error middleware", async () => {
+    const lookup = jest.spyOn(User, "findById").mockRejectedValueOnce(new Error("database lookup failed"));
+    try {
+      const response = await request(protectedApp).get("/admin")
+        .set("Authorization", `Bearer ${createAuthToken(new mongoose.Types.ObjectId().toString())}`);
+      expect(response.status).toBe(500);
+      expect(response.body.error).toBe("database lookup failed");
+    } finally {
+      lookup.mockRestore();
+    }
   });
 
   it("loads current role from the database before authorizing", async () => {

@@ -8,6 +8,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export function shouldExpireSession(error) {
+  const url = error.config?.url ?? "";
+  const isAuthRequest = /\/auth\/(login|register)\/?$/.test(url);
+  return error.response?.status === 401 && !isAuthRequest;
+}
+
+api.interceptors.response.use((response) => response, (error) => {
+  if (shouldExpireSession(error) && typeof window !== "undefined") {
+    window.dispatchEvent(new Event("gather:unauthorized"));
+  }
+  return Promise.reject(error);
+});
+
 export function getErrorMessage(error) {
   return error.response?.data?.error?.message ?? "Something went wrong. Please try again.";
 }

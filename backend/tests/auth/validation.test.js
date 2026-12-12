@@ -28,6 +28,24 @@ describe("authentication input validation", () => {
     expect(captureError(() => validateRegistrationInput({ name: "Ari", email: "ari@example.com", password: "short" })).status).toBe(400);
   });
 
+  it("rejects non-object payloads and registration values with invalid types or excessive lengths", () => {
+    for (const body of [null, [], "not-an-object"]) {
+      expect(captureError(() => validateRegistrationInput(body)).status).toBe(400);
+      expect(captureError(() => validateLoginInput(body)).status).toBe(400);
+    }
+    expect(captureError(() => validateRegistrationInput({ name: "n".repeat(121), email: "a@example.com", password: "Craft@12345" })).status).toBe(400);
+    expect(captureError(() => validateRegistrationInput({ name: "Ari", email: 42, password: "Craft@12345" })).status).toBe(400);
+    expect(captureError(() => validateRegistrationInput({ name: "Ari", email: `${"a".repeat(245)}@example.com`, password: "Craft@12345" })).status).toBe(400);
+    for (const password of ["12345678", "abcdefgh", "A1".repeat(65)]) {
+      expect(captureError(() => validateRegistrationInput({ name: "Ari", email: "ari@example.com", password })).status).toBe(400);
+    }
+  });
+
+  it("rejects non-string login credentials", () => {
+    expect(captureError(() => validateLoginInput({ email: 42, password: "pass" })).status).toBe(400);
+    expect(captureError(() => validateLoginInput({ email: "ari@example.com", password: 42 })).status).toBe(400);
+  });
+
   it("validates login fields and normalizes the email", () => {
     expect(validateLoginInput({ email: " ARI@example.com ", password: "pass" }))
       .toEqual({ email: "ari@example.com", password: "pass", loginAs: "user" });

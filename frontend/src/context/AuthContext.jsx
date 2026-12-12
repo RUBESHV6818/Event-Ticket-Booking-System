@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./auth-context.js";
 import api from "../lib/api.js";
 
@@ -28,6 +28,11 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("gather-user");
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    window.addEventListener("gather:unauthorized", signOut);
+    return () => window.removeEventListener("gather:unauthorized", signOut);
+  }, [signOut]);
 
   const value = useMemo(() => ({
     user,

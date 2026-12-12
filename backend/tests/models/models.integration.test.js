@@ -4,8 +4,10 @@ import User from "../../src/models/User.js";
 import Event from "../../src/models/Event.js";
 import Booking from "../../src/models/Booking.js";
 import { connectTestDatabase } from "../database-safety.js";
+import { createTestDates } from "../test-dates.js";
 
 describe("MongoDB model persistence", () => {
+  const dates = createTestDates();
   beforeAll(async () => {
     await connectTestDatabase();
     await Promise.all([User.init(), Event.init(), Booking.init()]);
@@ -31,7 +33,7 @@ describe("MongoDB model persistence", () => {
   it("rejects duplicate event codes", async () => {
     const event = {
       eventCode: "EVT-200", name: "Poetry Night", venue: "Room 4", category: "theatre",
-      date: new Date("2030-07-01T19:00:00.000Z"), ticketPrice: 18, totalSeats: 20, availableSeats: 20,
+      date: dates.future(30), ticketPrice: 18, totalSeats: 20, availableSeats: 20,
     };
     await Event.create(event);
     await expect(Event.create({ ...event, name: "Another Poetry Night" })).rejects.toMatchObject({ code: 11000 });
@@ -41,7 +43,7 @@ describe("MongoDB model persistence", () => {
     const user = await User.create({ name: "Ari Rao", email: "ari@example.com", password: "Craft@12345" });
     const event = await Event.create({
       eventCode: "EVT-300", name: "Jazz Matinee", venue: "Studio Hall", category: "concert",
-      date: new Date("2030-08-01T18:00:00.000Z"), ticketPrice: 22, totalSeats: 30, availableSeats: 30,
+      date: dates.future(60, 18), ticketPrice: 22, totalSeats: 30, availableSeats: 30,
     });
     const booking = await Booking.create({
       user: user._id, event: event._id, tickets: 2, ticketPriceAtBooking: 20, totalPrice: 40,

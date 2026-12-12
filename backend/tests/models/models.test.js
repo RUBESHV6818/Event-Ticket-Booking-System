@@ -3,6 +3,9 @@ import { describe, expect, it } from "@jest/globals";
 import User from "../../src/models/User.js";
 import Event from "../../src/models/Event.js";
 import Booking from "../../src/models/Booking.js";
+import { createTestDates } from "../test-dates.js";
+
+const dates = createTestDates();
 
 describe("User model schema", () => {
   it("validates a user and normalizes the email", () => {
@@ -39,7 +42,7 @@ describe("Event model schema", () => {
     name: "City Jazz Night",
     venue: "Civic Hall",
     category: "concert",
-    date: new Date("2030-06-01T19:00:00.000Z"),
+    date: dates.future(),
     ticketPrice: 24.5,
     totalSeats: 120,
     availableSeats: 120,
@@ -88,7 +91,7 @@ describe("Booking model schema", () => {
       tickets: 2,
       ticketPriceAtBooking: 18,
       totalPrice: 36,
-      bookingDate: new Date("2029-01-01T10:00:00.000Z"),
+      bookingDate: dates.past(180, 10),
     });
 
     expect(booking.validateSync()).toBeUndefined();

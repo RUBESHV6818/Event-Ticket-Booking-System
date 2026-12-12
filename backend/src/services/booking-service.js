@@ -78,14 +78,18 @@ export async function cancelBooking(bookingId, userId) {
   );
   if (!cancelled) throw new AppError(409, "This booking has already been cancelled.");
 
-  const restored = await Event.updateOne({
-    _id: booking.event,
-    $expr: { $lte: [{ $add: ["$availableSeats", booking.tickets] }, "$totalSeats"] },
-  }, { $inc: { availableSeats: booking.tickets } });
+  try {
+    const restored = await Event.updateOne({
+      _id: booking.event,
+      $expr: { $lte: [{ $add: ["$availableSeats", booking.tickets] }, "$totalSeats"] },
+    }, { $inc: { availableSeats: booking.tickets } });
 
-  if (restored.modifiedCount !== 1) {
+    if (restored.modifiedCount !== 1) {
+      throw new AppError(409, "Seats could not be restored. Refresh and try again.");
+    }
+  } catch (error) {
     await Booking.updateOne({ _id: cancelled._id, status: "cancelled" }, { $set: { status: "confirmed" } });
-    throw new AppError(409, "Seats could not be restored. Refresh and try again.");
+    throw error;
   }
 
   const response = await Booking.findById(cancelled._id).populate("event", EVENT_FIELDS);
