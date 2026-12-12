@@ -35,10 +35,12 @@ export function validateLoginInput(body) {
 
   const email = normalizeEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
+  const loginAs = body.loginAs === undefined ? "user" : body.loginAs;
   if (!EMAIL_PATTERN.test(email) || email.length > 254 || !password) {
     throw new AppError(400, "A valid email and password are required.");
   }
+  if (!["user", "admin"].includes(loginAs)) throw new AppError(400, "Choose a valid login type.");
 
-  return { email, password };
+  return { email, password, loginAs };
 }
 

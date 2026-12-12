@@ -30,8 +30,10 @@ describe("authentication input validation", () => {
 
   it("validates login fields and normalizes the email", () => {
     expect(validateLoginInput({ email: " ARI@example.com ", password: "pass" }))
-      .toEqual({ email: "ari@example.com", password: "pass" });
+      .toEqual({ email: "ari@example.com", password: "pass", loginAs: "user" });
+    expect(validateLoginInput({ email: "ari@example.com", password: "pass", loginAs: "admin" }).loginAs).toBe("admin");
     expect(captureError(() => validateLoginInput({ email: "bad", password: "pass" })).status).toBe(400);
+    expect(captureError(() => validateLoginInput({ email: "ari@example.com", password: "pass", loginAs: "superadmin" })).status).toBe(400);
   });
 });
 

@@ -72,6 +72,21 @@ describeWithTestDatabase("authentication API and middleware", () => {
     expect(wrongPassword.body).toEqual(unknownEmail.body);
   });
 
+  it("allows admin login intent only for an account whose stored role is admin", async () => {
+    await User.create([
+      { name: "Admin Account", email: "admin@example.com", password: "Craft@12345", role: "admin" },
+      { name: "Regular Account", email: "regular@example.com", password: "Craft@12345", role: "user" },
+    ]);
+    const admin = await request(app).post("/api/auth/login").send({ email: "admin@example.com", password: "Craft@12345", loginAs: "admin" });
+    const userDenied = await request(app).post("/api/auth/login").send({ email: "regular@example.com", password: "Craft@12345", loginAs: "admin" });
+    const regular = await request(app).post("/api/auth/login").send({ email: "regular@example.com", password: "Craft@12345", loginAs: "user", role: "admin" });
+    expect(admin.status).toBe(200);
+    expect(admin.body.user.role).toBe("admin");
+    expect(userDenied.status).toBe(403);
+    expect(regular.status).toBe(200);
+    expect(regular.body.user.role).toBe("user");
+  });
+
   it("rejects missing, invalid, and expired authentication tokens", async () => {
     const missing = await request(protectedApp).get("/admin");
     const invalid = await request(protectedApp).get("/admin").set("Authorization", "Bearer invalid");

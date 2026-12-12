@@ -8,8 +8,8 @@ function getSecret() {
   return env.jwtSecret;
 }
 
-export function createAuthToken(subject, expiresIn = env.jwtExpiresIn) {
-  return jwt.sign({}, getSecret(), { subject: String(subject), expiresIn });
+export function createAuthToken(subject, expiresIn = env.jwtExpiresIn, role) {
+  return jwt.sign(role ? { role } : {}, getSecret(), { subject: String(subject), expiresIn });
 }
 
 export function verifyAuthToken(token) {

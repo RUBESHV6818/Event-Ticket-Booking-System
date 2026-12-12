@@ -8,6 +8,11 @@ describe("JWT utilities", () => {
     expect(verifyAuthToken(token).sub).toBe("507f1f77bcf86cd799439011");
   });
 
+  it("includes the authenticated account role in the token", () => {
+    const token = createAuthToken("507f1f77bcf86cd799439011", undefined, "admin");
+    expect(verifyAuthToken(token)).toMatchObject({ sub: "507f1f77bcf86cd799439011", role: "admin" });
+  });
+
   it("rejects invalid and expired tokens", () => {
     expect(() => verifyAuthToken("not-a-jwt")).toThrow();
     const expired = createAuthToken("507f1f77bcf86cd799439011", "-1s");

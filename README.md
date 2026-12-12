@@ -78,13 +78,13 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Latest verification: all 56 backend tests passed against the isolated MongoDB test database, and backend ESLint passed. Frontend ESLint and production build pass. The exact name, venue, category, date, and price filters shown in the screenshot return one demo event through the API. Coverage includes persistence, authentication and authorization, event management/search, ticket inventory, booking history, cancellation, and administrator seat additions. Browser review is still pending.
+Latest verification: all 63 backend tests passed against a fresh, isolated local MongoDB test database; backend and frontend ESLint pass; and the frontend production build passes. Coverage now includes admin login intent, protected dashboard statistics, event administration, and booking oversight alongside existing user booking rules. Browser review of the new admin screens is still pending.
 
 ## My AI Usage
 
-I used OpenAI Codex to analyze the assessment PDF and prompt pack, scaffold the React and Express project, implement the UI workflows, and write test-first backend coverage for models, authentication, event management, booking, and seat inventory. Codex also helped identify the assessment's commit-date and AI-attribution requirements.
+I used OpenAI Codex to analyze the assessment PDF and prompt pack, scaffold the React and Express project, implement the event discovery and booking UI, and write backend tests for models, authentication, event management, booking, and seat inventory. For the admin panel, I used Codex to extend the existing authentication flow with an admin login intent, add protected statistics and booking-management APIs, build dashboard and management screens, and draft integration tests for the new behavior.
 
-I reviewed the requirements against the PDF, inspected the generated code and test output, and adjusted the implementation where verification exposed issues. I chose Node.js, Express, MongoDB, and React from the assessment's allowed options and supplied the local MongoDB configuration. AI assistance sped up the initial setup and test drafting; I remain responsible for understanding, reviewing, and explaining the implementation.
+I reviewed the requirements against the PDF, inspected the generated code and test output, and adjusted the implementation where verification exposed issues. I chose Node.js, Express, MongoDB, and React from the assessment's allowed options and supplied the local MongoDB configuration. AI assistance sped up implementation and test drafting, while also making it important to check every generated change against the existing code and actual test results. I remain responsible for understanding, reviewing, and explaining the implementation.
 
 Every AI-assisted commit uses the Codex co-author trailer required by the assessment. Preserve the complete, unedited export of every Codex conversation used for this assessment in `prompts/`; do not replace it with this disclosure or a summary.
 

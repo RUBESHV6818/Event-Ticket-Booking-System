@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("gather-token", data.token);
     localStorage.setItem("gather-user", JSON.stringify(data.user));
     setUser(data.user);
+    return data.user;
   }, []);
 
   const signOut = useCallback(() => {
