@@ -7,13 +7,14 @@ import api, { getErrorMessage } from "./lib/api.js";
 function SiteHeader() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const isAdmin = user?.role === "admin";
   return (
     <header className="site-header"><div className="header-inner">
-      <Link to="/" className="wordmark" aria-label="Gather home">Gather<span>.</span></Link>
+      <Link to={isAdmin ? "/admin/dashboard" : "/"} className="wordmark" aria-label="Gather home">Gather<span>.</span></Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link className={location.pathname === "/" ? "active" : ""} to="/">Discover</Link>
-        {user && <Link className={location.pathname === "/bookings" ? "active" : ""} to="/bookings">My bookings</Link>}
-        {user?.role === "admin" && <Link className={location.pathname.startsWith("/admin") ? "active" : ""} to="/admin/dashboard">Admin panel</Link>}
+        {!isAdmin && <Link className={location.pathname === "/" || location.pathname === "/events" ? "active" : ""} to="/">Discover</Link>}
+        {user && !isAdmin && <Link className={location.pathname === "/bookings" ? "active" : ""} to="/bookings">My bookings</Link>}
+        {isAdmin && <Link className={location.pathname.startsWith("/admin") ? "active" : ""} to="/admin/dashboard">Admin panel</Link>}
       </nav>
       <div className="header-actions">{user ? <><span className="header-greeting">Hi, {user.name.split(" ")[0]}</span><button className="button button-quiet button-small" onClick={logout}>Sign out</button></> : <><Link className="button button-quiet button-small desktop-only" to="/login">Log in</Link><Link className="button button-dark button-small" to="/register">Join Gather</Link></>}</div>
     </div></header>
@@ -30,6 +31,11 @@ function ProtectedRoute({ children, admin = false }) {
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (admin && user.role !== "admin") return <Navigate to="/" replace />;
   return children;
+}
+
+function HomeRoute() {
+  const { user } = useAuth();
+  return user?.role === "admin" ? <Navigate to="/admin/dashboard" replace /> : <DiscoverPage />;
 }
 
 function formatDate(value, options = { weekday: "short", month: "long", day: "numeric", year: "numeric" }) {
@@ -319,7 +325,7 @@ function AdminPage() {
 }
 
 function AppRoutes() {
-  return <Routes><Route path="/" element={<DiscoverPage />} /><Route path="/events" element={<DiscoverPage />} /><Route path="/login" element={<AuthPage mode="login" />} /><Route path="/register" element={<AuthPage mode="register" />} /><Route path="/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} /><Route path="/admin" element={<ProtectedRoute admin><AdminLayout /></ProtectedRoute>}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<AdminDashboard />} /><Route path="events" element={<AdminPage />} /><Route path="bookings" element={<AdminBookingsPage />} /></Route><Route path="*" element={<PageFrame><main className="empty-state"><span className="empty-spark">✳</span><h3>Looks like this page took the night off.</h3><Link className="button button-dark" to="/">Back to events</Link></main></PageFrame>} /></Routes>;
+  return <Routes><Route path="/" element={<HomeRoute />} /><Route path="/events" element={<DiscoverPage />} /><Route path="/login" element={<AuthPage mode="login" />} /><Route path="/register" element={<AuthPage mode="register" />} /><Route path="/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} /><Route path="/admin" element={<ProtectedRoute admin><AdminLayout /></ProtectedRoute>}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<AdminDashboard />} /><Route path="events" element={<AdminPage />} /><Route path="bookings" element={<AdminBookingsPage />} /></Route><Route path="*" element={<PageFrame><main className="empty-state"><span className="empty-spark">✳</span><h3>Looks like this page took the night off.</h3><Link className="button button-dark" to="/">Back to events</Link></main></PageFrame>} /></Routes>;
 }
 
 export default function App() { return <AuthProvider><AppRoutes /></AuthProvider>; }
