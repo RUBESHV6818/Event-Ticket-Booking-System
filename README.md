@@ -72,13 +72,17 @@ The seeder is safe to run more than once; existing sample event codes are left u
 ## Quality commands
 
 ```powershell
+npm --prefix backend run test:unit
+npm --prefix backend run test:integration
 npm --prefix backend run lint
 npm --prefix backend test
 npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Latest verification: all 63 backend tests passed against a fresh, isolated local MongoDB test database; backend and frontend ESLint pass; and the frontend production build passes. Coverage now includes admin login intent, protected dashboard statistics, event administration, and booking oversight alongside existing user booking rules. Browser review of the new admin screens is still pending.
+`test:unit` runs without MongoDB. `test:integration` and the full `test` command require `MONGODB_TEST_URI`; the test setup compares the database name in that URI with `MONGODB_URI` and aborts before connecting or clearing data if they match. The test URI must include an explicit database name.
+
+Latest verification: all 68 backend tests passed against a fresh, isolated local MongoDB test database. The 25 unit tests also pass with `MONGODB_TEST_URI` unset and no MongoDB instance. The integration command was verified to stop at preflight with a clear error when the URI is missing, and to reject a URI selecting the development database even when query parameters differ. Backend and frontend ESLint and the frontend production build pass. Browser review of the new admin screens is still pending.
 
 ## My AI Usage
 

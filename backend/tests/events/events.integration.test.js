@@ -1,5 +1,3 @@
-import dotenv from "dotenv";
-import path from "node:path";
 import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
@@ -8,12 +6,9 @@ import { createAuthToken } from "../../src/utils/jwt.js";
 import User from "../../src/models/User.js";
 import Event from "../../src/models/Event.js";
 import Booking from "../../src/models/Booking.js";
+import { connectTestDatabase } from "../database-safety.js";
 
-dotenv.config({ path: path.resolve(process.cwd(), "../.env.test") });
-
-const describeWithTestDatabase = process.env.MONGODB_TEST_URI ? describe : describe.skip;
-
-describeWithTestDatabase("event management API", () => {
+describe("event management API", () => {
   const app = createApp();
   let adminToken;
   let userToken;
@@ -43,10 +38,7 @@ describeWithTestDatabase("event management API", () => {
   }
 
   beforeAll(async () => {
-    if (process.env.MONGODB_TEST_URI === process.env.MONGODB_URI) {
-      throw new Error("MONGODB_TEST_URI must point to a database separate from MONGODB_URI.");
-    }
-    await mongoose.connect(process.env.MONGODB_TEST_URI, { serverSelectionTimeoutMS: 10000 });
+    await connectTestDatabase();
     await Promise.all([User.init(), Event.init(), Booking.init()]);
   }, 30000);
 

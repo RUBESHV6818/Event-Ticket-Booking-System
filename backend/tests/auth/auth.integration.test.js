@@ -1,5 +1,3 @@
-import dotenv from "dotenv";
-import path from "node:path";
 import express from "express";
 import mongoose from "mongoose";
 import request from "supertest";
@@ -9,20 +7,14 @@ import { authenticate } from "../../src/middleware/authenticate.js";
 import { requireRoles } from "../../src/middleware/authorize.js";
 import { createAuthToken } from "../../src/utils/jwt.js";
 import User from "../../src/models/User.js";
+import { connectTestDatabase } from "../database-safety.js";
 
-dotenv.config({ path: path.resolve(process.cwd(), "../.env.test") });
-
-const describeWithTestDatabase = process.env.MONGODB_TEST_URI ? describe : describe.skip;
-
-describeWithTestDatabase("authentication API and middleware", () => {
+describe("authentication API and middleware", () => {
   let app;
   let protectedApp;
 
   beforeAll(async () => {
-    if (process.env.MONGODB_TEST_URI === process.env.MONGODB_URI) {
-      throw new Error("MONGODB_TEST_URI must point to a database separate from MONGODB_URI.");
-    }
-    await mongoose.connect(process.env.MONGODB_TEST_URI, { serverSelectionTimeoutMS: 10000 });
+    await connectTestDatabase();
     await User.init();
     app = createApp();
     protectedApp = express();
