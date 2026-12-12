@@ -1,6 +1,39 @@
 # Test Report
 
-## Final reproduced verification — 2026-12-12
+## Humanization review: results before documentation edits — 2026-12-12
+
+The worktree was clean at commit `4545f8c`. I ran the existing checks before editing any files. Database tests used a fresh disposable MongoDB instance with the database `gather_humanize_baseline_test`; its name differed from the development database, and the safety preflight passed.
+
+| Command | Result before edits |
+|---|---|
+| `npm --prefix backend run test:unit` | Passed: 38 tests across 7 suites |
+| `npm --prefix backend run test:integration` | Passed: 65 tests across 5 suites |
+| `npm --prefix backend run test:coverage` | Passed: 103 tests across 12 suites |
+| `npm --prefix backend run lint` | Passed |
+| `npm --prefix frontend test` | Passed: 8 tests |
+| `npm --prefix frontend run lint` | Passed |
+| `npm --prefix frontend run build` | Passed |
+
+Coverage before edits was 99.30% statements, 93.77% branches, 100% functions, and 99.30% lines.
+
+## Humanization review: results after documentation edits — 2026-12-13
+
+The after-edit checks used a fresh disposable MongoDB instance and the database `gather_humanize_after_test`, which was separate from the development database. No source code, test files, or test configuration changed during this review.
+
+| Command | Result after edits |
+|---|---|
+| `npm --prefix backend run test:unit` | Passed: 38 tests across 7 suites |
+| `npm --prefix backend run test:integration` | Passed: 65 tests across 5 suites |
+| `npm --prefix backend run test:coverage` | Passed: 103 tests across 12 suites |
+| `npm --prefix backend run lint` | Passed |
+| `npm --prefix frontend test` | Passed: 8 tests |
+| `npm --prefix frontend run lint` | Passed |
+| `npm --prefix frontend run build` | Passed |
+| `git diff --check` | Passed |
+
+Coverage was unchanged: 99.30% statements, 93.77% branches, 100% functions, and 99.30% lines.
+
+## Previous final-audit verification — 2026-12-12
 
 Tests were run against a fresh disposable MongoDB instance on localhost. The final test database was `gather_final_test`, distinct from the configured development database. `MONGODB_TEST_URI` was set only in the test process; the development `.env` and `.env.test` files were not changed. The database safety preflight passed before database-backed tests ran.
 

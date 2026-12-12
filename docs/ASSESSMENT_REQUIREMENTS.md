@@ -1,8 +1,8 @@
-# Assessment Requirements and Implementation Plan
+# Assessment Requirements Matrix
 
 ## Source and scope
 
-This document is based on the four-page official file **Event Ticket Booking System Incubyte Assessment.pdf**. The assessment PDF is the source of truth. The attached prompt pack is a user-provided development plan; its suggested stack details and expanded workflows are not assessment requirements unless they match the PDF. This matrix tracks implementation progress; the official PDF remains the source of truth, while the attached prompt pack is a user-provided development plan.
+This matrix compares the project with the four-page **Event Ticket Booking System Incubyte Assessment.pdf**. The PDF defines the requirements; the pasted prompt pack is a development aid, and its extra tools or workflows are not requirements unless the PDF also calls for them.
 
 ## Requirements matrix
 
@@ -41,80 +41,68 @@ This document is based on the four-page official file **Event Ticket Booking Sys
 | R-31 | Clean, readable, maintainable code; SOLID and best practices; documentation/comments and clear naming. | Maintainability and understandable code are assessed. | Separate transport, business logic, persistence, and validation without unnecessary abstraction. | Source structure and README | Initial structure configured; lint passes |
 | R-32 | Use Git and commit frequently with clear descriptive messages narrating development. | Git history is a deliverable/evidence of process. | Create a fresh repository and use incremental truthful commits. | Git history | Fresh repository with incremental implementation commits |
 | R-33 | AI is encouraged/expected but transparency is mandatory. Every commit using AI must add AI as co-author. Trailer is preceded by two empty lines. | AI-assisted commits must identify the actual AI tool using a valid identity; no made-up identity. | Preserve history and apply the real Codex trailer to new commits with the requested spacing. | Git commits, README | All 23 commits contain the Codex trailer; 17 have one blank line and six have two. History was not rewritten; the latest documentation correction uses two blank lines, while the historical spacing discrepancy remains |
-| R-34 | README section titled exactly `My AI Usage` must detail tools, how used, and reflection on impact. | Explain actual AI use and developer review honestly. | Add a detailed section after actual workflow is known. | `README.md` | My AI Usage section drafted; update with final workflow reflection and preserve actual transcript separately |
-| R-35 | Be prepared to discuss AI use during interview. | Developer should be able to explain tool use and decisions. | Keep truthful usage notes and ensure the developer understands implementation. | README and interview notes (optional) | Not started |
-| R-36 | Deliver public Git repository link or Git bundle link. | Submission uses one of two repository formats. | Use the existing public GitHub repository unless the organizer specifically requests a bundle. | Repository or `.bundle` | Public GitHub repository exists at `https://github.com/RUBESHV6818/Event-Ticket-Booking-System`; final update pending push |
+| R-34 | README section titled exactly `My AI Usage` must detail tools, how used, and reflection on impact. | Describe actual AI assistance and developer review honestly. | Document the tool, work it helped with, and the developer's review. | `README.md` | The section is present; complete conversation exports are still missing |
+| R-35 | Be prepared to discuss AI use during interview. | Developer should understand the tools and decisions well enough to explain them. | Review the implementation and the decisions made during development. | README and interview preparation | The repository cannot establish interview readiness; developer review is still needed |
+| R-36 | Deliver public Git repository link or Git bundle link. | Either a public GitHub repository or a bundle is acceptable. | Use the existing public repository unless the organizer requests a bundle. | Repository or `.bundle` | Public repository is available; preserve the existing history when committing and pushing reviewed updates |
 | R-37 | Comprehensive README explains project and local setup for backend and frontend. | README needs overview and reproducible setup instructions. | Document actual prerequisites, configuration, commands, and structure. | `README.md` | README now documents overview, features, stack, structure, setup, environment, admin provisioning, APIs, tests, limitations, and AI use; screenshots/history remain outstanding |
 | R-38 | README includes screenshots of final application in action. | Screenshots must represent the real final application. | Capture genuine app screens after integration. | `screenshots/`, `README.md` | Pending; browser access was unavailable and `screenshots/` contains only `.gitkeep` |
 | R-39 | Provide a test report showing suite results. | Report actual executed tests and results. | Record commands, outcomes, coverage if available, and limitations honestly. | `docs/TEST_REPORT.md` | Updated with final reproduced backend/frontend checks and limits |
 | R-40 | Put every AI chat history session in repository `prompts/`, exactly as exported/saved or via share links; do not summarize/edit/convert; may redact credentials, personal info, local paths. If no export capability, paste complete copy and name tool. | Complete unaltered history for all assessment sessions is required; the prompt pack itself is not a substitute for this chat's actual export. | Preserve actual exports or complete copies, redact only allowed sensitive data, and include all sessions. | `prompts/` | Missing; only .gitkeep is present; complete conversation exports must be added |
 | R-41 | Optional bonus: live deployment link. | Deployment is optional. | Consider only after required work, deployment is not required for readiness. | Deployment config (optional) | Not started |
 | R-42 | Fresh kata repository; first commit dated after receipt of assessment; no reuse/adaptation of earlier Incubyte assessment repository. | New Git repository and truthful first commit date after receipt are mandatory. | Initialize a fresh repo; first commit follows the reported 2026-12-10 receipt date; do not backdate. | Git repository/history | Fresh repository; first commit dated 2026-12-11 |
-| R-43 | Plagiarism forbidden; work must be the developer's own, augmented by modern tools. | Do not copy code from other repositories/developers. | Implement from requirements; review and understand generated suggestions. | Entire codebase and AI disclosure | Not started |
-| R-44 | Submit by public GitHub link or Git bundle. For bundle: commit all work, create `<full-name>.bundle --all`, verify bundle, upload at supplied link. | A public GitHub link satisfies the repository-delivery option; a bundle is an alternative. | Push the committed main branch to the existing public repository. Create a bundle only if the organizer requests it. | Git and submission package | Public repository is available; final update pending push. The PDF copy's bundle upload field is still a placeholder, and deployment is optional |
+| R-43 | Plagiarism forbidden; work must be the developer's own, augmented by modern tools. | Do not copy another developer's work; understand and stand behind the submitted code. | Review the code and disclose AI assistance accurately. | Entire codebase and AI disclosure | Code review and authorship cannot be established by this matrix; developer confirmation is needed |
+| R-44 | Submit by public GitHub link or Git bundle. For bundle: commit all work, create `<full-name>.bundle --all`, verify bundle, upload at supplied link. | A public repository is one submission option; a bundle is the alternative. | Submit the public GitHub URL unless the organizer requests a bundle. | Repository or `.bundle` | Public repository is available at https://github.com/RUBESHV6818/Event-Ticket-Booking-System. The PDF's bundle upload field is a placeholder; deployment is optional |
 
-## Ambiguities and decisions to confirm or document
+## Decisions where the assessment leaves details open
 
 These points are not specified by the PDF and must not be presented as official requirements:
 
-1. **Admin provisioning and roles:** The PDF requires admin-only event operations and admin UI but does not define how administrator accounts are created or how roles are represented. Proposed choice: protected seed/provisioning process; public registration always creates a regular account.
+1. **Admin provisioning and roles:** The PDF requires admin-only operations but does not say how to create admins. This project uses a seed script; public registration always creates a regular user.
 2. **Protection scope:** “Events (Protected)” is the PDF section heading above both `GET /api/events` and `GET /api/events/search` as well as event mutations. The safest justified interpretation is that both reads are protected. The implementation now requires a token and the frontend sends guests to login before discovery. This is a literal reading of the grouping; public browsing would require clarification from the assessor.
 3. **Search API contract:** Query parameter names, matching semantics, case sensitivity, inclusive date/price boundaries, sorting, pagination, and invalid-range behavior are unstated. Define and document a consistent contract before implementation.
 4. **Event identifiers:** “Unique ID” is required, but generation/format is not specified. Proposed choice: database-generated identifier plus unique human-facing event code.
 5. **Event category values:** Examples are given, but the list is not declared exhaustive. Proposed choice: accept non-empty category values, optionally present the examples in UI, unless clarification requires a fixed enum.
 6. **Seat capacity model:** The PDF explicitly requires available seats and addition of seats, but does not require a separate total-seat capacity. Proposed choice: track `availableSeats` and, if useful for validation/UI, a capacity field updated when seats are added; do not assume the field itself is mandated.
-7. **Event deletion with bookings:** No rule says whether to block deletion, cascade, soft-delete, or preserve event data referenced by bookings. Proposed choice: avoid destroying booking history; use a documented policy such as preventing deletion while confirmed bookings exist or soft deletion.
-8. **Cancellation inventory races:** The PDF requires one-time restoration, but does not prescribe transactions, database technology, or concurrency semantics. Proposed choice: use database-supported atomic conditional updates or transactions and test races.
+7. **Event deletion with bookings:** The PDF does not specify what to do with bookings when an event is deleted. This project blocks deletion when any booking history exists, preserving the event record referenced by those bookings.
+8. **Cancellation inventory races:** The PDF requires seats to be restored once but does not prescribe transactions. This project uses conditional updates and compensation; it does not use a multi-document transaction. The integration tests cover cancellation races and failures.
 9. **Cancellation time boundary and timezone:** “Before the event starts” and “date and time have passed” do not define equality behavior or event timezone. Proposed choice: store an explicit timestamp/zone policy and allow action only when `now < startsAt`.
 10. **Booking multiplicity:** The PDF does not say whether the same user may have multiple bookings for one event, or whether there is a per-booking/per-user ticket cap. Proposed choice: allow multiple bookings and impose no extra cap unless clarified.
 11. **Money/currency and precision:** Ticket price is required but currency, decimal precision, tax/fees, and rounding are not specified. Proposed choice: use a documented currency and integer minor units/decimal-safe representation; no added taxes or fees.
 12. **Registration/auth contract:** Password policy, token expiry/storage, response shape, duplicate-email behavior, and rate limiting are unspecified. Set secure, documented choices without claiming they came from the PDF.
 13. **HTTP status/error schema:** “Clear error” is required for some business rules, but exact status codes and response format are unstated. Define consistent error semantics and test them.
-14. **Test database:** A real persistent database is required for the application; exact integration-test database provisioning is unspecified. Use an isolated database instance/schema with the same database engine rather than substituting an in-memory datastore.
-15. **AI co-author identity and history export:** The sample trailer contains placeholders (`AI Tool Name`, `AI@users.noreply.github.com`), not a valid identity to copy. The assessment also demands exact conversation exports, but export availability varies by tool. Use only a real, permitted identity and genuine exports; never invent an email or fabricate a transcript. Confirm any required export mechanism before submission.
-16. **Assessment receipt date and upload destination:** The first-commit rule depends on when the assessment was received, and the bundle upload URL is shown only as `[upload link]`. Neither is resolved in the PDF copy provided. Verify receipt date from reliable records and obtain the real upload destination if bundle submission is selected.
+14. **Test database:** The assessment requires persistent storage but does not prescribe how to isolate integration tests. This project uses MongoDB and requires `MONGODB_TEST_URI` to name a database different from `MONGODB_URI`; unit tests can run without MongoDB.
+15. **AI co-author identity and history export:** The example identity in the PDF is a placeholder. This repository uses the Codex trailer already present in its history. The full Codex conversation exports are not in `prompts/` yet and must be added from genuine exports.
+16. **Receipt date and bundle destination:** The developer reported receiving the assessment on 2026-12-10, and the first commit is dated 2026-12-11. The PDF shows `[upload link]` for bundles; this is only needed if the organizer requests bundle submission. The public GitHub option is already available.
 
-## Proposed architecture (implementation recommendation, not assessment mandate)
+## Architecture
 
 ### Frontend
 
-- React SPA using Vite and JavaScript.
-- React Router for routes; Axios for API calls; Context API for authentication/session state.
-- Tailwind CSS for responsive styling.
-- Pages/components for registration, login, upcoming events/search, event booking, My Bookings, and admin event management.
-- Route guards for authenticated and admin-only experiences; server authorization remains authoritative.
+- The frontend is a React SPA built with Vite. React Router handles navigation, Axios calls the API, and Context keeps the signed-in user state.
+- The pages cover registration and login, protected event discovery and booking, booking history, and the admin dashboard.
+- Route guards improve navigation; the backend remains responsible for enforcing access.
 
 ### Backend
 
-- Node.js and Express REST API, one of the assessment-approved options.
-- Keep `app.js` importable without starting a listener; start listening from `server.js`.
-- Layers: routes/controllers, validation, services/business rules, Mongoose models, middleware, configuration, and centralized error handling.
-- MongoDB with Mongoose for persistent application data, unique database indexes, and atomic updates/transactions as supported by the deployment topology.
-- Password hashing and JWT authentication are recommended security choices; JWT is consistent with the PDF's token-authentication example.
-- Provision admins outside public registration.
-- Booking price snapshot and booking status retained for history.
+- The backend is a Node.js and Express REST API. `app.js` can be imported by tests without opening a server; `server.js` starts the listener.
+- Routes, controllers, validators, services, models, and middleware keep request handling and business rules separate.
+- MongoDB with Mongoose stores users, events, and bookings. Unique indexes protect account emails and event codes. Booking inventory uses conditional updates and compensation, not transactions.
+- Passwords are hashed, JWTs protect authenticated routes, and admins are provisioned outside public registration.
 
 ### Data model sketch
 
 - **User:** identifier, name, normalized unique email, password hash, role.
 - **Event:** identifier, unique event code, name, venue, category, start timestamp, ticket price, available seats; optional capacity metadata if justified.
-- **Booking:** identifier, user reference, event reference (with enough event snapshot/history handling to survive event changes/deletion), ticket quantity, price per ticket at booking, total price, booking timestamp, confirmed/cancelled status.
+- **Booking:** identifier, user and event references, ticket quantity, price-per-ticket snapshot, total price, booking timestamp, and confirmed/cancelled status. Event deletion is blocked when booking history exists.
 
 The PDF mandates the booking facts and event fields; the schema details and additional metadata above are recommendations.
 
-## Phased development plan
+## Implementation and submission status
 
-1. **Assessment baseline and repository:** resolve the receipt-date evidence; create a fresh repository with no inherited project code; record requirements and plan. Do not create a first commit until the date constraint can be met truthfully.
-2. **Project setup:** establish frontend/backend structure, environment configuration, linting/scripts, database connection, and health check.
-3. **Models and persistence:** implement user, event, and booking schemas and constraints, with tests first.
-4. **Authentication and authorization:** register/login, token middleware, role enforcement, secure admin provisioning, and tests.
-5. **Event API:** create/list/search/update/delete and add-seats endpoints, validation, duplicate-code handling, and tests. All endpoint behavior is implemented and verified.
-6. **Booking and cancellation engine:** atomic inventory booking and one-time cancellation with price snapshots, time/ownership rules, and tests. Implemented and verified against the MongoDB test database.
-7. **Frontend:** implement registration/login, event discovery/search, booking, booking history/cancellation, and admin workflows with responsive states.
-8. **Integration and security review:** run full flows against the persistent database; review authorization, input handling, race conditions, and error responses.
-9. **Documentation and evidence:** README, API documentation, test report, genuine screenshots, AI usage disclosure, and complete unaltered AI histories in `prompts/`.
-10. **Final audit and packaging:** compare implementation against every matrix row; inspect genuine Git/TDD evidence; run final checks; produce public repository link or verified Git bundle. Deployment is optional.
+The application, MongoDB models, authentication, event and booking APIs, React workflows, and automated tests are implemented. The last recorded backend run passed 103 tests across 12 suites, with 99.30% statement coverage, 93.77% branch coverage, 100% function coverage, and 99.30% line coverage.
+
+The public repository is available at the GitHub URL above. Genuine UI screenshots and complete Codex conversation exports are still missing from `screenshots/` and `prompts/`. Deployment is optional under the assessment.
 
 ## Development recommendations from the pasted prompt pack (not additional PDF requirements)
 
-The prompt pack recommends a specific stack (MongoDB Atlas, Mongoose, JWT, bcryptjs, Jest, Supertest, React Testing Library), a broader service-oriented folder structure, security controls such as NoSQL-injection and mass-assignment protection, explicit concurrent booking/cancellation tests, more frontend states, and extra documents such as API documentation and a final audit. These are sound candidate implementation choices, but the PDF does not mandate those exact libraries, hosting provider, architecture layers, security checklist, or extra document names. The PDF does mandate a README, screenshots, test report, AI history, Git, and the specific API/business behaviors represented in the matrix.
+The prompt pack suggests extra libraries, security checks, tests, and documents. Those suggestions guided development, but only the items also found in the assessment PDF are requirements. The PDF calls for a README, screenshots, test report, AI history, Git delivery, and the API and business behaviors listed in the matrix.

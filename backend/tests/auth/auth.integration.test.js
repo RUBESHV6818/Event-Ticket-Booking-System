@@ -72,10 +72,13 @@ describe("authentication API and middleware", () => {
       { name: "Regular Account", email: "regular@example.com", password: "Craft@12345", role: "user" },
     ]);
     const admin = await request(app).post("/api/auth/login").send({ email: "admin@example.com", password: "Craft@12345", loginAs: "admin" });
+    const adminDenied = await request(app).post("/api/auth/login").send({ email: "admin@example.com", password: "Craft@12345", loginAs: "user" });
     const userDenied = await request(app).post("/api/auth/login").send({ email: "regular@example.com", password: "Craft@12345", loginAs: "admin" });
     const regular = await request(app).post("/api/auth/login").send({ email: "regular@example.com", password: "Craft@12345", loginAs: "user", role: "admin" });
     expect(admin.status).toBe(200);
     expect(admin.body.user.role).toBe("admin");
+    expect(adminDenied.status).toBe(403);
+    expect(adminDenied.body.error.message).toMatch(/administrator account.*Admin login/i);
     expect(userDenied.status).toBe(403);
     expect(regular.status).toBe(200);
     expect(regular.body.user.role).toBe("user");

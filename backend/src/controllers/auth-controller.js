@@ -18,6 +18,7 @@ export async function login(req, res, next) {
     const { email, password, loginAs } = validateLoginInput(req.body);
     const user = await authenticateUser(email, password);
     if (loginAs === "admin" && user.role !== "admin") throw new AppError(403, "This account does not have administrator access.");
+    if (loginAs === "user" && user.role === "admin") throw new AppError(403, "This is an administrator account. Please choose Admin login.");
     return res.status(200).json({ user: toPublicUser(user), token: createAuthToken(user.id, undefined, user.role) });
   } catch (error) {
     return next(error);

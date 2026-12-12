@@ -24,6 +24,6 @@ Indexes support user booking history sorted by date and event/status lookup. Mon
 
 ## Tests and database configuration
 
-Schema validation tests run without a database. Persistence tests use the explicit `MONGODB_TEST_URI` configured in `.env.test`; they are skipped when that variable is absent. The test URI must point to a dedicated database that is separate from the application `MONGODB_URI`, because persistence tests clear model collections before each case. No in-memory database substitutes for the application's MongoDB connection.
+Schema and other unit tests run without MongoDB. Integration tests require the explicit `MONGODB_TEST_URI` from `.env.test`; they fail with a clear error if it is missing or resolves to the development database. The safety check compares database names before tests clear any collections. No in-memory database is used in place of MongoDB.
 
-The complete database-backed suite currently passes. It verifies password hashing and comparison, normalized unique emails, unique event codes, booking references, purchase-price preservation, timestamps, and confirmed/cancelled status persistence in the separate test database.
+The integration suite covers password hashing, normalized unique emails, event-code uniqueness, booking references, purchase-price snapshots, timestamps, and booking status persistence in the separate test database. See [the test report](TEST_REPORT.md) for the latest run results.

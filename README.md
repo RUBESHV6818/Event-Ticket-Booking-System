@@ -150,10 +150,10 @@ git diff --check
 
 Backend unit tests run without MongoDB. Backend integration and full-suite commands require `MONGODB_TEST_URI` and are guarded against using the development database. Frontend tests use Node's built-in runner and currently test pure presentation/session helpers; they do not replace browser-based journey testing.
 
-### Latest reproduced results (2026-12-12)
+### Latest reproduced results (2026-12-13)
 
 - Backend unit tests: **38 passed across 7 suites**.
-- Backend integration tests: **65 passed across 5 suites**, using a fresh local disposable MongoDB instance and database name `gather_final_test`; `MONGODB_TEST_URI` was process-scoped. The test database name was distinct from the development database. No application or development data was used.
+- Backend integration tests: **65 passed across 5 suites**, using a fresh local disposable MongoDB instance and database name `gather_humanize_after_test`; `MONGODB_TEST_URI` was process-scoped. The test database name was distinct from the development database. No application or development data was used.
 - Backend full coverage run: **103 passed across 12 suites**. Coverage: **99.30% statements, 93.77% branches, 100% functions, and 99.30% lines**. The ignored report is at `backend/coverage/coverage-summary.json`.
 - Backend lint passed. Frontend helper tests: **8 passed**; frontend lint and production build passed.
 - See [the test report](docs/TEST_REPORT.md) for exact commands and the browser-verification limitation.
@@ -173,12 +173,12 @@ The assessment requires screenshots of the final user and admin interfaces. The 
 
 ## My AI Usage
 
-**Tool used:** OpenAI Codex, an AI coding assistant.
+**Tool used:** OpenAI Codex.
 
-I used Codex to analyze the assessment and development prompts, scaffold and extend the React and Express application, draft backend and frontend tests, investigate defects, and improve documentation. I also used it to inspect test output, reason about MongoDB safety and concurrency, and review the application against the stated requirements. No other AI tool is claimed for this project.
+I used Codex to work through the assessment, build parts of the React and Express application, draft tests, investigate failures, and update the project documentation. I also used it to review MongoDB safety, booking concurrency, and assessment coverage. I did not use another AI tool for this project.
 
-**Developer contribution and validation:** I selected the project stack, supplied the local MongoDB configuration, ran the application, reviewed its visible screens, and gave specific corrections based on what I observed. During development, automated checks were run and changes were adjusted when they exposed problems. In this final documentation audit, the 38 database-independent backend unit tests passed, but a fresh integration/full-coverage run could not connect because MongoDB was not running. The UI has not received a complete desktop/tablet/mobile browser test, and the frontend tests are helper tests rather than full user-journey tests. I have not independently reviewed every generated line of code, so I will review and understand the final implementation before submission or interview.
+I chose the stack, configured the local database, ran the application, and gave feedback based on the screens I saw. I also ran the automated checks and used their results to guide fixes. The backend and frontend checks pass, but the frontend tests cover helper functions rather than complete browser journeys. I have not independently reviewed every generated line, so I still need to understand the code well enough to explain it in an interview.
 
-**Reflection:** Codex helped move through implementation and test drafting faster and made it easier to investigate edge cases. Its suggestions still needed checking against the assessment, the existing code, and actual command results. The project owner remains responsible for the design decisions, final review, and explaining the code.
+Codex made it faster to draft code and tests and explore edge cases. Its output still needed to be checked against the assessment, the codebase, and test results. I am responsible for the final design choices and for being able to explain the submitted work.
 
-All 23 commits include the Codex co-author identity. Six have two blank lines before the trailer; 17 have one, while the assessment example requests two. The repository history has not been rewritten; the latest documentation correction commit uses the requested spacing. The complete, unmodified AI conversation exports are also not present: `prompts/` currently contains only `.gitkeep`. Export the relevant complete Codex conversations without summarizing or altering their content and place those original exports in `prompts/` before submission; do not replace them with this summary.
+At commit `4545f8c`, all 23 commits included the Codex co-author identity. Six used two blank lines before the trailer and 17 used one. History was not rewritten; that documentation correction used the requested spacing, and this deployment-preparation commit does too. The complete, unmodified AI conversation exports are also not present: `prompts/` currently contains only `.gitkeep`. Export the relevant complete Codex conversations without summarizing or altering their content and place those original exports in `prompts/` before submission; do not replace them with this summary.
