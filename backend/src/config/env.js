@@ -1,13 +1,17 @@
 import dotenv from "dotenv";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const currentFile = fileURLToPath(import.meta.url);
-const projectRoot = path.resolve(path.dirname(currentFile), "../../..");
 const requestedEnvironment = process.env.NODE_ENV ?? "development";
 
-dotenv.config({ path: path.join(projectRoot, `.env.${requestedEnvironment}`) });
-dotenv.config({ path: path.join(projectRoot, ".env") });
+if (!process.env.AWS_LAMBDA_FUNCTION_NAME && process.env.NETLIFY !== "true") {
+  const workingDirectory = process.cwd();
+  const backendDirectory = path.basename(workingDirectory) === "backend"
+    ? workingDirectory
+    : path.resolve(workingDirectory, "backend");
+
+  dotenv.config({ path: path.join(backendDirectory, `.env.${requestedEnvironment}`) });
+  dotenv.config({ path: path.join(backendDirectory, ".env") });
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
