@@ -16,7 +16,7 @@ function SiteHeader() {
         {user && !isAdmin && <Link className={location.pathname === "/bookings" ? "active" : ""} to="/bookings">My bookings</Link>}
         {isAdmin && <Link className={location.pathname.startsWith("/admin") ? "active" : ""} to="/admin/dashboard">Admin panel</Link>}
       </nav>
-      <div className="header-actions">{user ? <><span className="header-greeting">Hi, {user.name.split(" ")[0]}</span><button className="button button-quiet button-small" onClick={logout}>Sign out</button></> : <><Link className="button button-quiet button-small desktop-only" to="/login">Log in</Link><Link className="button button-dark button-small" to="/register">Join Gather</Link></>}</div>
+      <div className="header-actions">{user ? <><span className="header-greeting">Hi, {user.name.split(" ")[0]}</span>{!(isAdmin && location.pathname.startsWith("/admin")) && <button className="button button-quiet button-small" onClick={logout}>Sign out</button>}</> : <><Link className="button button-quiet button-small desktop-only" to="/login">Log in</Link><Link className="button button-dark button-small" to="/register">Join Gather</Link></>}</div>
     </div></header>
   );
 }
